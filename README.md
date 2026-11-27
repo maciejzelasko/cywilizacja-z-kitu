@@ -1,6 +1,6 @@
 # Cywilizacja z Dykty
 
-Satyryczna gra strategiczna w czasie rzeczywistym w pixel arcie: dwa miasta na końcach przewijanej mapy, wojsko, farmy, kopalnie, mury i artyleria. Wygrywa ten, kto wprowadzi piechotę do miasta przeciwnika. Kampania to po jednej misji przeciw każdej z pozostałych frakcji.
+Satyryczna gra strategiczna w czasie rzeczywistym, rysowana w rozdzielczości ekranu: dwa miasta na końcach przewijanej mapy, wojsko, farmy, kopalnie, mury i artyleria. Wygrywa ten, kto wprowadzi piechotę do miasta przeciwnika. Kampania to po jednej misji przeciw każdej z pozostałych frakcji.
 
 Frakcje: Kitowcy, Komitet Obrony Demokracji, Eurokołhoźnicy, Front Gaśnicowy, Pisiory, Feminazistki, Foliarze, Januszex — każda z własnymi jednostkami, miastem, murem i przywódcą z umiejętnością specjalną.
 
