@@ -4,6 +4,8 @@ Satyryczna gra strategiczna w czasie rzeczywistym, rysowana w rozdzielczości ek
 
 Frakcje: Kitowcy, Komitet Obrony Demokracji, Eurokołhoźnicy, Front Gaśnicowy, Pisiory, Feminazistki, Foliarze, Januszex — każda z własnymi jednostkami, miastem, murem i przywódcą z umiejętnością specjalną.
 
+Na starcie wybierasz poziom trudności (łatwy, normalny, trudny); na wyższych AI kontruje twoje jednostki i kupuje ulepszenia. Postęp kampanii zapisuje się w przeglądarce.
+
 Każda misja toczy się o innej porze i w innej pogodzie (zachód słońca, południe, deszcz, noc, śnieżyca). Dźwięki są generowane w przeglądarce, bez plików audio.
 
 Cała gra to jeden plik: `cywilizacja-z-kitu.html` (czysty JavaScript + canvas, bez zależności).
@@ -14,6 +16,8 @@ Cała gra to jeden plik: `cywilizacja-z-kitu.html` (czysty JavaScript + canvas, 
 - `Q` artyleria, potem kliknij cel
 - `E` umiejętność przywódcy
 - `←` `→` lub przeciąganie przewijają mapę, klik w minimapę skacze
+- `Shift`+`1`–`4` ulepsza typ jednostki (+20% życia i obrażeń, do 3 poziomów; też przycisk ⬆ na karcie)
+- `P` lub spacja: pauza · `F`: prędkość ×2
 - `M` wycisza i włącza dźwięk (też przycisk 🔊 w pasku u góry)
 - `N` włącza i wyłącza muzykę (przycisk 🎵)
 - na telefonie: przeciąganie palcem i stukanie w karty; pierwsza misja ma samouczek

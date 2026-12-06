@@ -83,7 +83,13 @@ h1{font-weight:400;letter-spacing:.01em;background:none;color:var(--sun);text-sh
 kbd{border:0;box-shadow:inset 0 0 0 2px var(--line);padding:1px 6px}
 .brief canvas{border-radius:0;box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--line)}
 #ticker{font-size:14px;text-shadow:2px 2px 0 var(--deep)}
-#mute,#music{border:0}#music{margin-left:auto}
+#mute,#music,#pauseBtn,#speedBtn{border:0}#pauseBtn{margin-left:auto}
+#pause{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(24,20,37,.65);text-align:center}
+#pause h2{font-size:3rem;font-weight:400;color:var(--sun);text-shadow:3px 3px 0 var(--deep)}#pause small{color:var(--muted)}
+#diffs .btn.on{background:var(--sun);color:var(--deep);box-shadow:inset -3px -3px 0 #d77643,inset 3px 3px 0 #fee761,3px 3px 0 var(--deep)}
+.ucw{position:relative;display:flex;min-width:0}.ucw .uc{flex:1;min-width:0;padding-bottom:24px}
+.up{position:absolute;right:6px;bottom:8px;font:inherit;font-size:11px;padding:2px 6px;background:var(--deep);color:var(--sun);border:0;box-shadow:inset 0 0 0 1px var(--sun)}
+.up:disabled{color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);cursor:default}
 button{touch-action:manipulation}
 #menuBg{position:fixed;inset:0;width:100%;height:100%;z-index:4;display:block}
 #start{background:linear-gradient(180deg,rgba(24,20,37,.35),rgba(24,20,37,.8))}
@@ -96,7 +102,7 @@ button{touch-action:manipulation}
 @media (max-height:520px) and (orientation:landscape){
   body{padding-block:6px}.wrap{gap:6px;max-width:calc((100dvh - 108px)*2.18)}
   .hud{gap:4px;flex-wrap:nowrap}.hud .fac{font-size:1.3rem}.chip{padding:3px 8px;font-size:12px}#hudMission,.chip em{display:none}
-  .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.uc{padding:6px 8px 8px}.uc .pt,.uc small,.uc .key,.help{display:none}.uc b{font-size:12px}
+  .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.uc{padding:6px 8px 8px}.uc .pt,.uc small,.uc .key,.help{display:none}.ucw .uc{padding-bottom:22px}.uc b{font-size:12px}
   #tip{top:32px;font-size:12px}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{background:var(--glass);box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--deep);padding:8px 10px;display:flex;flex-direction:column;gap:2px}
@@ -112,6 +118,8 @@ button{touch-action:manipulation}
     <span class="chip">💰 <span id="hudGold"></span> <em id="hudInc"></em></span>
     <span class="chip">🌻 <span id="hudFarm"></span> <em>farmy</em></span>
     <span class="chip">⛏️ <span id="hudMine"></span> <em>kopalnie</em></span>
+    <button class="chip" id="pauseBtn" title="Pauza (P / spacja)" aria-label="Pauza">⏸</button>
+    <button class="chip" id="speedBtn" title="Prędkość (F)" aria-label="Prędkość gry">×1</button>
     <button class="chip" id="music" title="Muzyka (N)" aria-label="Wyłącz muzykę">🎵</button>
     <button class="chip" id="mute" title="Dźwięk (M)" aria-label="Wycisz dźwięk">🔊</button>
   </div>
@@ -119,11 +127,12 @@ button{touch-action:manipulation}
     <canvas id="cv"></canvas>
     <canvas id="ov"></canvas>
     <div id="ticker"></div>
+    <div id="pause" hidden><h2>Pauza</h2><div class="row"><button class="btn" id="resume">Wznów</button><button class="btn ghost" id="quit">Menu</button></div><small>Kampania jest zapisana, możesz do niej wrócić z menu.</small></div>
     <div id="tip" hidden><span id="tipTxt"></span><button class="btn ghost" id="tipSkip">Pomiń</button></div>
   </div>
   <div class="controls" id="controls"></div>
   <div class="help help-touch">Przeciągnij mapę palcem · stuknij kartę, żeby wysłać jednostkę · karta artylerii, potem stuknij cel · stuknij minimapę, żeby skoczyć · tylko piechota (pierwsza karta) zdobywa miasto.</div>
-  <div class="help help-keys">Przeciągnij mapę albo <kbd>←</kbd> <kbd>→</kbd> · <kbd>1</kbd>–<kbd>4</kbd> wysyłają jednostki · <kbd>Q</kbd> artyleria, potem kliknij cel · <kbd>E</kbd> umiejętność przywódcy · <kbd>M</kbd> dźwięk · <kbd>N</kbd> muzyka · kliknij minimapę, żeby skoczyć · tylko piechota (pierwsza karta) zdobywa miasto.</div>
+  <div class="help help-keys">Przeciągnij mapę albo <kbd>←</kbd> <kbd>→</kbd> · <kbd>1</kbd>–<kbd>4</kbd> wysyłają jednostki · <kbd>Q</kbd> artyleria, potem kliknij cel · <kbd>E</kbd> umiejętność przywódcy · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> ulepszenie · <kbd>P</kbd> pauza · <kbd>F</kbd> ×2 · <kbd>M</kbd> dźwięk · <kbd>N</kbd> muzyka · kliknij minimapę, żeby skoczyć · tylko piechota (pierwsza karta) zdobywa miasto.</div>
 </div>
 
 <canvas id="menuBg" aria-hidden="true"></canvas>
@@ -131,6 +140,9 @@ button{touch-action:manipulation}
   <div class="card">
     <h1>Cywilizacja z Dykty</h1>
     <p>Dwa miasta, jedna droga, zero kompromisu. Wysyłaj wojsko, zajmuj farmy i kopalnie, rozwal mur przeciwnika i wprowadź piechotę do jego miasta. Kampania to po jednej misji przeciw każdej z pozostałych frakcji.</p>
+    <div class="row" id="cont"></div>
+    <div class="lbl">Poziom trudności</div>
+    <div class="row" id="diffs"></div>
     <div class="lbl">Wybierz frakcję</div>
     <div class="facs" id="facs"></div>
   </div>
@@ -200,6 +212,8 @@ const FAC=[
   brief:'Januszex Sp. z o.o. rusza z Pawilonu Handlowego. Pracownicy na śmieciówkach kopią, księgowa optymalizuje, passat jeszcze jeździ, a bus z Niemiec wiezie wszystko, co dało się zapakować. Premie będą. Kiedyś.'}];
 
 let G=null,camp=null,TH=null;
+const DIFF=[{name:'Łatwy',inc:.75,ai:0},{name:'Normalny',inc:1,ai:1},{name:'Trudny',inc:1.25,ai:2}];
+const dOf=()=>DIFF[camp&&camp.diff!=null?camp.diff:1];
 const THEMES=[
  {name:'zachód słońca',sky:['#262b44','#68386c','#b55088','#f6757a','#feae34'],sun:'#fee761',sy:GROUND-70,glow:'254,231,97',glow2:'247,118,34',cloud:['#c28569','#e8b796'],rim:'254,174,52',far:['#68386c','#b55088']},
  {name:'południe',sky:['#124e89','#0099db','#5ec8f0','#a8e4f8','#e4f6fc'],sun:'#ffffff',sy:60,glow:'255,255,255',glow2:'254,231,97',cloud:['#c0cbdc','#ffffff'],rim:'255,255,255',far:['#5a6988','#8b9bb4']},
@@ -250,26 +264,35 @@ function setMute(m){MUTE=m;store('cyw-mute',m?'1':'0');$('#mute').textContent=m?
 // ================= LOGIKA =================
 function newMission(){
   const m=camp.m,enemy=camp.order[m];
-  const mk=(s,f)=>({f,gold:60,cool:8,next:'inf',lead:30,buff:0,frozen:0,noInc:0,retreat:0,fake:0,cityX:s?WORLD-90:90,wall:{x:s?WORLD-430:430,hp:600*(FAC[f].wallMul||1),max:600*(FAC[f].wallMul||1),cd:0}});
+  const mk=(s,f)=>({f,up:{inf:0,ranged:0,heavy:0,siege:0},gold:60,cool:8,next:'inf',lead:30,buff:0,frozen:0,noInc:0,retreat:0,fake:0,cityX:s?WORLD-90:90,wall:{x:s?WORLD-430:430,hp:600*(FAC[f].wallMul||1),max:600*(FAC[f].wallMul||1),cd:0}});
   G={m,S:[mk(0,camp.me),mk(1,enemy)],units:[],shots:[],vis:[],parts:[],cam:0,aim:false,over:false,t:0,uid:0,ticker:'',shake:0,
-     diff:.85+.12*m,
+     diff:(.85+.12*m)*dOf().inc,paused:false,speed:1,
      scorch:[],st:{sent:[0,0],lost:[0,0],arty:[0,0]},pts:[{x:780,type:'farm'},{x:1020,type:'mine'},{x:1380,type:'mine'},{x:1620,type:'farm'}].map(p=>({...p,owner:-1,prog:0}))};
   $('#hudFac').textContent=FAC[camp.me].name;$('#hudFac').style.color=FAC[camp.me].col;
   BG=null;$('#hudMission').textContent=`Misja ${m+1}/${camp.order.length} · ${FAC[enemy].name} · ${themeOf(m).name}`;
+  $('#pause').hidden=true;$('#pauseBtn').textContent='⏸';$('#speedBtn').textContent='×1';
   G.tut=m==0&&store('cyw-tut')!='1'?0:null;G.tutT=0;$('#tip').hidden=true;
   buildControls();log(`${FAC[camp.me].name} wyruszają z miasta ${FAC[camp.me].city}. Cel: ${FAC[enemy].city}.`);
 }
 function income(s){const S=G.S[s];if(S.noInc>0)return 0;return (4+2*G.pts.filter(p=>p.owner==s&&p.type=='farm').length)*(FAC[S.f].incMul||1)*(s?G.diff:1)}
 const reload=s=>Math.max(6,20-4*G.pts.filter(p=>p.owner==s&&p.type=='mine').length);
 
+const upCost=(s,k)=>Math.round(KIND[k].cost*2*(G.S[s].up[k]+1));
+function upgrade(s,k){
+  const S=G.S[s],c=upCost(s,k);if(G.over||(!s&&G.paused)||S.up[k]>=3||S.gold<c)return false;
+  S.gold-=c;const old=1+.2*S.up[k];S.up[k]++;const f=(1+.2*S.up[k])/old;
+  for(const u of G.units)if(u.s==s&&u.k==k&&!u.big){u.lv=S.up[k];u.max*=f;u.hp*=f}
+  if(!s){sfx('capture');log(`${FAC[S.f].units[k]}: poziom ${S.up[k]+1}/4. Więcej życia i obrażeń, także dla tych już w polu.`)}
+  return true;
+}
 function spawn(s,k){
   const S=G.S[s],c=cost(S.f,k);
   if(S.gold<c||G.units.filter(u=>u.s==s).length>=40)return false;
-  S.gold-=c;const mh=KIND[k].hp*(k=='inf'&&FAC[S.f].infHp||1)*(FAC[S.f].hpMul||1);G.st.sent[s]++;if(!s)sfx('spawn');G.units.push({id:G.uid++,s,k,x:S.cityX+dirOf(s)*40,hp:mh,max:mh,cd:0,lane:(G.uid*37)%34,ph:Math.random()*6,at:9,mov:false});
+  if(!s&&G.paused)return false;S.gold-=c;const mh=KIND[k].hp*(k=='inf'&&FAC[S.f].infHp||1)*(FAC[S.f].hpMul||1)*(1+.2*S.up[k]);G.st.sent[s]++;if(!s)sfx('spawn');G.units.push({id:G.uid++,lv:S.up[k],s,k,x:S.cityX+dirOf(s)*40,hp:mh,max:mh,cd:0,lane:(G.uid*37)%34,ph:Math.random()*6,at:9,mov:false});
   return true;
 }
 function fireArty(s,x){
-  const S=G.S[s];if(S.cool>0)return false;
+  const S=G.S[s];if(S.cool>0||!s&&G.paused)return false;
   S.cool=reload(s);G.st.arty[s]++;sfx('launch');G.shots.push({s,x0:S.cityX,x1:Math.max(0,Math.min(WORLD,x)),t:0});
   if(s==0)log(`${FAC[S.f].arty}: ognia!`);
   return true;
@@ -285,7 +308,7 @@ function target(u){
 const unitY=u=>FLOOR-4+u.lane*.55,US=1.7,USB=US*1.5; // skala jednostek w grze (zwykła, olbrzym)
 function hit(u,t){
   const K=KIND[u.k],isWall=!('k' in t),miss=K.range>60&&G.S[1-u.s].fake>0;
-  const dmg=miss?0:K.dmg*(FAC[G.S[u.s].f].atk||1)*(G.S[u.s].buff>0?1.5:1)*(u.big?2:1)*(isWall?(K.wallMul||1):(K.unitMul||1));
+  const dmg=miss?0:K.dmg*(FAC[G.S[u.s].f].atk||1)*(G.S[u.s].buff>0?1.5:1)*(u.big?2:1)*(1+.2*(u.lv||0))*(isWall?(K.wallMul||1):(K.unitMul||1));
   t.hp-=dmg;u.at=0;
   const ty=isWall?FLOOR-50:unitY(t)-29;sfx(K.range>60?'shot':'hit');
   if(K.range>60){G.vis.push({type:G.S[u.s].f==8?(u.k=='siege'?'tire':'invoice'):G.S[u.s].f==7?(u.k=='siege'?'zap':'vial'):G.S[u.s].f==6?(u.k=='siege'?'wave':'pen'):G.S[u.s].f==4?'foam':G.S[u.s].f==5?(u.k=='siege'?'beam':'leaflet'):u.k=='siege'?(G.S[u.s].f==2?'water':'boulder'):u.k=='ranged'&&G.S[u.s].f==2?'folder':u.k=='ranged'&&G.S[u.s].f==3?'cup':'missile',f:G.S[u.s].f,x0:u.x,y0:unitY(u)-30,x1:t.x,y1:ty,t:0,dur:u.k=='siege'?.6:.35})}
@@ -349,7 +372,13 @@ function ai(){
   const S=G.S[1];
   if(S.lead<=0&&G.units.filter(u=>u.s==1).length>=4)useLeader(1);
   if(S.gold>=cost(S.f,S.next)&&spawn(1,S.next)){const r=Math.random(),m=G.m;
-    S.next=r<.4?'inf':r<.68?'ranged':r<.88-.04*m?'heavy':'siege'}
+    S.next=r<.4?'inf':r<.68?'ranged':r<.88-.04*m?'heavy':'siege';
+    // normalny/trudny: kontra na to, czego gracz ma najwięcej; trudny: obrona muru
+    const D=dOf().ai,mine=G.units.filter(u=>u.s==0),n=k=>mine.filter(u=>u.k==k).length;
+    if(D&&Math.random()<.4+.25*D){if(n('heavy')>=2)S.next='siege';else if(n('ranged')>=3)S.next='heavy';else if(n('inf')>=4)S.next='ranged'}
+    if(D==2&&mine.some(u=>u.x>S.wall.x-350))S.next=Math.random()<.5?'heavy':'inf'}
+  if(dOf().ai&&S.up[S.next]<3&&S.gold>upCost(1,S.next)+cost(S.f,S.next)+40)upgrade(1,S.next);
+  if(S.cool<=0&&!dOf().ai&&Math.random()<.5)S.cool=4; // łatwy: artyleria wroga często się waha
   if(S.cool<=0){
     const mine=G.units.filter(u=>u.s==0);let bx=null,bn=2;
     for(const u of mine){const n=mine.filter(v=>Math.abs(v.x-u.x)<50).length;if(n>bn||u.x>S.wall.x-300&&n>=1&&bn<2){bn=n;bx=u.x}}
@@ -357,7 +386,7 @@ function ai(){
   }
 }
 function useLeader(s){
-  const S=G.S[s],E=G.S[1-s],L=FAC[S.f].leader;if(!G||G.over||S.lead>0)return false;
+  const S=G.S[s],E=G.S[1-s],L=FAC[S.f].leader;if(!G||G.over||S.lead>0||!s&&G.paused)return false;
   const mine=G.units.filter(u=>u.s==s);
   if(S.f==1&&!mine.some(u=>!u.big))return false;
   S.lead=60;
@@ -380,7 +409,7 @@ function win(s){
     .map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
   duelArt($('#endArt'),camp.me,enemy,camp.m,me?0:1);
   const btn=(t,fn,on)=>{const b=document.createElement('button');b.textContent=t;b.className=on?'btn':'btn ghost';b.onclick=fn;$('#endBtns').append(b)};
-  if(me&&camp.m==camp.order.length-1){$('#endTitle').textContent='Kampania wygrana!';$('#endText').textContent=`${FAC[camp.me].name} rządzą wszystkimi stolicami. Pierwsza decyzja: powołać komisję do spraw świętowania. Druga: rozwiązać komisję.`;btn('Nowa kampania',menu,true)}
+  if(me&&camp.m==camp.order.length-1){store('cyw-camp','');$('#endTitle').textContent='Kampania wygrana!';$('#endText').textContent=`${FAC[camp.me].name} rządzą wszystkimi stolicami. Pierwsza decyzja: powołać komisję do spraw świętowania. Druga: rozwiązać komisję.`;btn('Nowa kampania',menu,true)}
   else if(me){$('#endTitle').textContent='Miasto zdobyte!';$('#endText').textContent=`${FAC[enemy].city} jest wasze. ${FAC[enemy].name} wydają oświadczenie, że i tak go nie chcieli.`;btn('Następna misja',()=>{camp.m++;showBrief()},true);btn('Menu',menu)}
   else{$('#endTitle').textContent='Klęska';$('#endText').textContent=`Wróg wszedł do miasta ${FAC[camp.me].city}. ${FAC[camp.me].name} przechodzą do opozycji pozaparlamentarnej.`;btn('Spróbuj jeszcze raz',showBrief,true);btn('Menu',menu)}
 }
@@ -817,6 +846,7 @@ function pennant(c,u,y,t){
   else if(u.k=='heavy'){c.lineTo(px+b*w,top+wv);c.lineTo(px+b*w,top+h*1.3+wv);c.lineTo(px,top+h*1.3)}   // kwadrat
   else{c.lineTo(px+b*w*.8,top+h*.2+wv*.5);c.lineTo(px+b*w*1.7,top+h*.35+wv);c.lineTo(px+b*w*.8,top+h*.55+wv*.5);c.lineTo(px,top+h*.6)} // długa wstęga
   c.fill();c.fillStyle='rgba(255,255,255,.3)';c.fillRect(px+(b<0?-w*.55:0),top+1,w*.55,1.2*z);
+  for(let i=0;i<(u.lv||0);i++){const cy=top+h*1.5+i*3.2*z;c.strokeStyle='#feae34';c.lineWidth=1.6*z;c.beginPath();c.moveTo(px+b*6*z,cy);c.lineTo(px+b*3*z,cy+2.2*z);c.lineTo(px,cy);c.stroke()} // belki za ulepszenia
 }
 function drawUnit(c,f,k,x,y,d,ph,mov,at,s=1){
   c.save();c.translate(x,y);c.scale(d*s,s);
@@ -1286,14 +1316,23 @@ function overlay(camR,sh){
 
 // ================= UI =================
 function portrait(cnv,f,k,scale=1.15,ph=.8){pxArt(cnv,null,c=>drawUnit(c,f,k,k=='siege'?36:k=='heavy'?30:32,52,1,ph,true,9,scale*(k=='siege'||k=='heavy'?.85:1)))}
-function menu(){G=null;$('#end').hidden=true;$('#game').hidden=true;$('#brief').hidden=true;$('#start').hidden=false}
+let DSEL=+(store('cyw-diff')??1);if(!DIFF[DSEL])DSEL=1;
+function loadCamp(){try{const c=JSON.parse(store('cyw-camp')||'null');
+  if(c&&FAC[c.me]&&Array.isArray(c.order)&&c.order.every(i=>FAC[i]&&i!=c.me)&&Number.isInteger(c.m)&&c.m>=0&&c.m<c.order.length&&DIFF[c.diff])return c}catch{}return null}
+function refreshMenu(){
+  const c=loadCamp();$('#cont').innerHTML='';
+  if(c){const b=document.createElement('button');b.className='btn';b.textContent=`Kontynuuj: ${FAC[c.me].name} · misja ${c.m+1}/${c.order.length} · ${DIFF[c.diff].name}`;b.onclick=()=>{camp=c;showBrief()};$('#cont').append(b)}
+  $('#diffs').innerHTML='';DIFF.forEach((d,i)=>{const b=document.createElement('button');b.className='btn ghost'+(i==DSEL?' on':'');b.textContent=d.name;b.setAttribute('aria-pressed',i==DSEL);b.onclick=()=>{DSEL=i;store('cyw-diff',i);refreshMenu()};$('#diffs').append(b)});
+}
+function menu(){G=null;$('#end').hidden=true;$('#game').hidden=true;$('#brief').hidden=true;$('#start').hidden=false;refreshMenu()}
 function showBrief(){
   $('#end').hidden=true;$('#start').hidden=true;$('#game').hidden=true;$('#brief').hidden=false;
   const e=camp.order[camp.m];
   $('#briefNo').textContent=`Misja ${camp.m+1} z ${camp.order.length}`;$('#briefTitle').textContent=FAC[e].city;
   $('#briefText').textContent=FAC[e].brief;
   $('#briefNo').textContent=`Misja ${camp.m+1} z ${camp.order.length} · ${FAC[camp.me].leader.name} kontra ${FAC[e].leader.name}`;
-  $('#briefNo').textContent+=` · ${themeOf(camp.m).name}`;
+  $('#briefNo').textContent+=` · ${themeOf(camp.m).name} · ${dOf().name}`;
+  store('cyw-camp',JSON.stringify(camp));
   duelArt($('#briefArt'),camp.me,e,camp.m);
 }
 // pojedynek przywódców w scenerii misji; won: 0/1 = kto wygrał (przegrany leży), undefined = przed bitwą
@@ -1311,7 +1350,8 @@ function buildControls(){
   const f=camp.me,box=$('#controls');box.innerHTML='';ctl=[];
   KEYS.forEach((k,i)=>{const b=document.createElement('button');b.className='uc';b.style.setProperty('--c',FAC[f].col);
     b.innerHTML=`<canvas class="pt" width="32" height="28"></canvas><div class="tx"><b>${FAC[f].units[k]}</b><small>💰 ${cost(f,k)} · ⚔ ${KIND[k].dmg} · ❤ ${Math.round(KIND[k].hp*(k=='inf'&&FAC[f].infHp||1)*(FAC[f].hpMul||1))}</small></div><span class="key">${i+1}</span><i class="bar"></i>`;
-    portrait(b.querySelector('canvas'),f,k);b.onclick=()=>spawn(0,k);box.append(b);ctl.push([b,k])});
+    portrait(b.querySelector('canvas'),f,k);b.onclick=()=>spawn(0,k);
+    const w=document.createElement('div'),up=document.createElement('button');w.className='ucw';up.className='up';up.onclick=()=>upgrade(0,k);w.append(b,up);box.append(w);ctl.push([b,k,up])});
   const a=document.createElement('button');a.className='uc';a.id='arty';
   a.innerHTML=`<canvas class="pt" width="32" height="28"></canvas><div class="tx"><b>${FAC[f].arty}</b><small id="artyTxt"></small></div><span class="key">Q</span><i class="bar"></i>`;
   pxArt(a.querySelector('canvas'),null,c=>{for(let i=0;i<8;i++){const an=i/8*Math.PI*2;poly(c,[32+Math.cos(an)*12,30+Math.sin(an)*12,32+Math.cos(an+.2)*22,30+Math.sin(an+.2)*22,32+Math.cos(an+.4)*12,30+Math.sin(an+.4)*12],i%2?'#f77622':'#feae34')}circ(c,32,30,11,'#3a4466');circ(c,28,26,3,'#8b9bb4');line(c,38,20,44,12,2.5,'#b86f50');circ(c,45,11,2.5,'#fee761')});
@@ -1335,13 +1375,18 @@ function tutorial(){
   $('#tip').hidden=false;$('#tipTxt').textContent=`${G.tut+1}/${TUT.length} · ${TUT[G.tut][0]}`;
 }
 $('#tipSkip').onclick=endTut;
+function setPause(p){if(!G||G.over)return;G.paused=p;G.aim=false;$('#pause').hidden=!p;$('#pauseBtn').textContent=p?'▶':'⏸'}
+function setSpeed(v){if(!G)return;G.speed=v;$('#speedBtn').textContent='×'+v}
+$('#pauseBtn').onclick=()=>setPause(!G.paused);$('#speedBtn').onclick=()=>setSpeed(G.speed==2?1:2);$('#resume').onclick=()=>setPause(false);$('#quit').onclick=()=>{setPause(false);menu()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!$('#game').hidden)setPause(true)});
 function hud(){
   tutorial();
   const S=G.S[0];
   $('#hudGold').textContent=Math.floor(S.gold);$('#hudInc').textContent=`+${income(0).toFixed(1)}/s`;
   $('#hudFarm').textContent=G.pts.filter(p=>p.owner==0&&p.type=='farm').length+'/2';
   $('#hudMine').textContent=G.pts.filter(p=>p.owner==0&&p.type=='mine').length+'/2';
-  for(const[b,k]of ctl){const c=cost(S.f,k);b.disabled=S.gold<c;b.style.setProperty('--p',Math.min(1,S.gold/c))}
+  for(const[b,k,up]of ctl){const c=cost(S.f,k);b.disabled=S.gold<c;b.style.setProperty('--p',Math.min(1,S.gold/c));
+    const lv=S.up[k],uc=upCost(0,k),t=lv>=3?'★★★ maks.':`${'★'.repeat(lv)}⬆ ${uc}`;if(up.textContent!=t)up.textContent=t;up.disabled=lv>=3||S.gold<uc;up.title=lv>=3?'Maksymalny poziom':`Ulepsz (Shift+${KEYS.indexOf(k)+1}): +20% życia i obrażeń za ${uc} złota`}
   const a=$('#arty'),R=reload(0);a.classList.toggle('on',G.aim);a.disabled=S.cool>0;a.style.setProperty('--p',1-S.cool/R);
   $('#artyTxt').textContent=S.cool>0?`przeładowanie ${Math.ceil(S.cool)} s`:G.aim?'kliknij cel na mapie':`gotowa · co ${R} s`;
   const ld=$('#lead');ld.disabled=S.lead>0;ld.style.setProperty('--p',1-S.lead/60);
@@ -1354,7 +1399,7 @@ cv.addEventListener('pointerdown',e=>{if(!G)return;drag={x:e.clientX,cam:G.cam,m
 cv.addEventListener('pointermove',e=>{if(!G)return;hoverX=toWorld(e)[0];if(!drag)return;const r=cv.getBoundingClientRect(),dx=(e.clientX-drag.x)/r.width*VW;if(Math.abs(dx)>6)drag.moved=true;if(drag.moved)G.cam=drag.cam-dx});
 cv.addEventListener('pointerleave',()=>hoverX=null);
 cv.addEventListener('pointerup',e=>{
-  if(!drag)return;const d=drag;drag=null;if(d.moved||!G||G.over)return;
+  if(!drag)return;const d=drag;drag=null;if(d.moved||!G||G.over||G.paused)return;
   const[x,y,fx]=toWorld(e);
   if(y<32){G.cam=(fx*VW-12)/(VW-24)*WORLD-VW/2;return} // minimapa
   if(G.aim&&fireArty(0,x))G.aim=false;
@@ -1362,12 +1407,16 @@ cv.addEventListener('pointerup',e=>{
 const held={};
 addEventListener('keydown',e=>{
   if(!G||G.over||$('#game').hidden)return;held[e.key]=true;
+  if(e.key==' '||e.key=='p'||e.key=='P'){e.preventDefault();setPause(!G.paused);return}
+  if(e.key=='m'||e.key=='M')setMute(!MUTE);
+  if(e.key=='n'||e.key=='N')setMusic(!MUSIC);
+  if(G.paused)return;
+  if(e.key=='f'||e.key=='F')setSpeed(G.speed==2?1:2);
+  if(e.shiftKey&&/^Digit[1-4]$/.test(e.code)){upgrade(0,KEYS[+e.code[5]-1]);return}
   const i='1234'.indexOf(e.key);if(i>=0)spawn(0,KEYS[i]);
   if(e.key=='q'||e.key=='Q')toggleAim();
   if(e.key=='e'||e.key=='E')useLeader(0);
   if(e.key=='Escape')G.aim=false;
-  if(e.key=='m'||e.key=='M')setMute(!MUTE);
-  if(e.key=='n'||e.key=='N')setMusic(!MUSIC);
   if(e.key.startsWith('Arrow'))e.preventDefault();
 });
 addEventListener('keyup',e=>held[e.key]=false);
@@ -1395,7 +1444,7 @@ function frame(now){
   if(G&&!$('#game').hidden){
     if(held.ArrowLeft)G.cam-=700*dt;if(held.ArrowRight)G.cam+=700*dt;
     G.cam=Math.max(0,Math.min(WORLD-VW,G.cam));
-    step(dt);draw();hud();
+    if(!G.paused)for(let i=0;i<G.speed;i++)step(dt);draw();hud();
   }
   if(!$('#start').hidden)menuFrame(now,dt);mb.hidden=$('#start').hidden;music();
   requestAnimationFrame(frame);
@@ -1406,7 +1455,8 @@ $('#facs').innerHTML=FAC.map((f,o)=>o==0?'':`<button class="fc" style="--c:${f.c
 $('#facs').querySelectorAll('button').forEach(b=>{const o=+b.dataset.o;
   pxArt(b.querySelector('canvas'),(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#262b44');g.addColorStop(.5,'#68386c');g.addColorStop(.74,'#f6757a');g.addColorStop(.75,'#3e8948');g.addColorStop(1,'#265c42');x.fillStyle=g;x.fillRect(0,0,w,h)},
     c=>{bust(c,o,30,88,.95,0);drawUnit(c,o,'inf',84,80,1,.3,true,9,1.05);drawUnit(c,o,'ranged',118,80,1,2.4,true,9,1.05);drawUnit(c,o,'heavy',165,80,1,1.2,true,9,.85);drawUnit(c,o,'siege',232,80,1,0,true,9,.8)});
-  b.onclick=()=>{camp={me:o,m:0,order:FAC.map((_,i)=>i).filter(x=>x!=o&&x!=0)};showBrief()}});
+  b.onclick=()=>{camp={me:o,m:0,diff:DSEL,order:FAC.map((_,i)=>i).filter(x=>x!=o&&x!=0)};showBrief()}});
+refreshMenu();
 
 resize();setMute(MUTE);setMusic(MUSIC);$('#mute').onclick=()=>setMute(!MUTE);$('#music').onclick=()=>setMusic(!MUSIC);
 // self-check: samotna piechota bez muru i wrogów musi dojść i zdobyć miasto
