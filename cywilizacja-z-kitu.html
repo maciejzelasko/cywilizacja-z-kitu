@@ -64,7 +64,7 @@ kbd{font-family:var(--body);font-size:11px;border:1px solid var(--line);border-b
 /* styl retro: kwadratowe ramki z twardym cieniem */
 canvas#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 h1{font-weight:400;letter-spacing:.01em;background:none;color:var(--sun);text-shadow:3px 3px 0 #b55088,6px 6px 0 var(--deep)}
-.hud .fac{font-weight:400;font-size:2rem}
+.hud .fac{font-weight:400;font-size:2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.chip{white-space:nowrap}.hud .chip{flex:none}
 .chip,.uc,.fc,.btn,.stage,kbd,.uc .pt{border-radius:0}
 .chip{background:var(--glass);border:0;box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--deep);backdrop-filter:none}
 .stage{box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--line),8px 10px 0 6px var(--deep)}
@@ -83,7 +83,7 @@ h1{font-weight:400;letter-spacing:.01em;background:none;color:var(--sun);text-sh
 kbd{border:0;box-shadow:inset 0 0 0 2px var(--line);padding:1px 6px}
 .brief canvas{border-radius:0;box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--line)}
 #ticker{font-size:14px;text-shadow:2px 2px 0 var(--deep)}
-#mute,#music,#pauseBtn,#speedBtn{border:0}#pauseBtn{margin-left:auto}
+#mute,#music,#pauseBtn,#speedBtn,.hold{border:0}.hold{color:var(--sun)}.hold.on{background:var(--sun);color:var(--deep)}#pauseBtn{margin-left:auto}
 #pause{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(24,20,37,.65);text-align:center}
 #pause h2{font-size:3rem;font-weight:400;color:var(--sun);text-shadow:3px 3px 0 var(--deep)}#pause small{color:var(--muted)}
 .row .btn.on{background:var(--sun);color:var(--deep);box-shadow:inset -3px -3px 0 #d77643,inset 3px 3px 0 #fee761,3px 3px 0 var(--deep)}
@@ -99,8 +99,8 @@ button{touch-action:manipulation}
 .help-touch{display:none}
 @media (pointer:coarse){.help-touch{display:block}.help-keys{display:none}}
 #controls2:empty,.side:empty{display:none}
-.side{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--muted)}.side b{font-family:var(--display);font-weight:400;font-size:1.4rem}
-.duel.wrap{max-width:max(560px,min(1180px,calc((100dvh - 400px)*2.18)));gap:8px}.duel .help{display:none}.duel .uc .pt{width:44px;height:38px}.duel .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.duel .hud .chip:not(button):not(#hudMission){display:none}
+.side{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);white-space:nowrap;padding-top:6px}.side .chip{padding:3px 8px;font-size:12px;flex:none}.side b{overflow:hidden;text-overflow:ellipsis;min-width:0;font-family:var(--display);font-weight:400;font-size:1.4rem}
+.duel.wrap{max-width:max(560px,min(1180px,calc((100dvh - 400px)*2.18)));gap:8px}.duel .help{display:none}.duel .uc .pt{width:44px;height:38px}.duel .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.duel .hud .chip:not(button):not(#hudMission),.duel #holdBtn{display:none}
 @media (max-width:900px){.duel .uc .pt,.duel .uc small,.duel .uc .key{display:none}.duel .uc b{font-size:11px;overflow-wrap:anywhere}}
 .perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .perks button{background:var(--glass);border:0;box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--deep);padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px}
@@ -108,14 +108,18 @@ button{touch-action:manipulation}
 .btn:disabled{opacity:.4;cursor:default}
 /* telefon pionowo: wyższa scena (węższy kadr), zwarty pasek */
 @media (max-width:600px) and (orientation:portrait){
-  body{padding:8px}.wrap{gap:10px}.hud{gap:5px}.hud .fac{font-size:1.4rem;flex:1 0 100%}#hudMission{display:none}.chip{padding:6px 8px;font-size:12px}.chip em{display:none}
-  .controls{gap:7px}.uc{min-height:64px}#tip{top:30px;font-size:12px;width:94%}.perks{grid-template-columns:1fr}.card h1{font-size:2.2rem}}
+  body{padding:8px}.wrap{gap:10px}.hud{gap:5px}.hud .fac{font-size:1.4rem;flex:1 1 60%}#hudMission{display:none}.chip{padding:6px 8px;font-size:12px}.chip em{display:none}
+  .controls{gap:7px}.uc{min-height:64px}#tip{top:30px;font-size:12px;width:94%}.perks{grid-template-columns:1fr}.duel .controls{grid-template-columns:repeat(3,minmax(0,1fr))}.duel .uc{min-height:52px}.card h1{font-size:2.2rem}}
 /* telefon poziomo: scena mieści się na wysokość, karty bez portretów w jednym rzędzie */
 @media (max-height:520px) and (orientation:landscape){
   body{padding-block:6px}.wrap{gap:6px;max-width:calc((100dvh - 128px)*2.18)}
   .hud{gap:4px;flex-wrap:nowrap}.hud .fac{font-size:1.3rem}.chip{padding:3px 8px;font-size:12px}#hudMission,.chip em{display:none}
   .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.uc{padding:6px 8px 8px}.uc .pt,.uc small,.uc .key,.help{display:none}.ucw .uc{padding-bottom:22px}.uc b{font-size:12px}
-  #tip{top:32px;font-size:12px}}
+  #tip{top:32px;font-size:12px}
+  /* pojedynek: karty graczy obok siebie, każdy ma swoją stronę ekranu */
+  .duel.wrap{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;max-width:none}.duel .hud,.duel .stage{grid-column:1/-1}.duel .stage{width:calc((100dvh - 194px)*2.18);justify-self:center}
+  .duel #side0{order:1}.duel #side1{order:2}.duel #controls{order:3}.duel #controls2{order:4}.duel .controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}
+  .duel .side{gap:6px;font-size:11px;min-width:0;padding-top:12px}.duel .side b{font-size:1rem}.duel .side .chip{padding:1px 6px;font-size:11px}.duel .uc,.duel .ucw .uc{padding:4px 46px 6px 6px;min-height:36px}.duel .uc b{font-size:10px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.duel .controls>.uc{padding-right:6px}.duel .up{right:4px;font-size:10px;padding:1px 4px}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{background:var(--glass);box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--deep);padding:8px 10px;display:flex;flex-direction:column;gap:2px}
 .stats small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
@@ -126,6 +130,7 @@ button{touch-action:manipulation}
 <div class="wrap" id="game" hidden>
   <div class="hud">
     <span class="fac" id="hudFac"></span>
+    <button class="chip hold" id="holdBtn" title="Zbiórka / naprzód (R)"></button>
     <span class="chip" id="hudMission"></span>
     <span class="chip">💰 <span id="hudGold"></span> <em id="hudInc"></em></span>
     <span class="chip">🌻 <span id="hudFarm"></span> <em>farmy</em></span>
@@ -146,8 +151,8 @@ button{touch-action:manipulation}
   <div class="controls" id="controls"></div>
   <div class="side" id="side1"></div>
   <div class="controls" id="controls2"></div>
-  <div class="help help-touch">Przeciągnij mapę palcem · stuknij kartę, żeby wysłać jednostkę · karta artylerii, potem stuknij cel · stuknij minimapę, żeby skoczyć · tylko piechota (pierwsza karta) zdobywa miasto.</div>
-  <div class="help help-keys">Przeciągnij mapę albo <kbd>←</kbd> <kbd>→</kbd> · <kbd>1</kbd>–<kbd>4</kbd> wysyłają jednostki · <kbd>Q</kbd> artyleria, potem kliknij cel · <kbd>E</kbd> umiejętność przywódcy · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> ulepszenie · <kbd>P</kbd> pauza · <kbd>F</kbd> ×2 · <kbd>M</kbd> dźwięk · <kbd>N</kbd> muzyka · kliknij minimapę, żeby skoczyć · tylko piechota (pierwsza karta) zdobywa miasto.</div>
+  <div class="help help-touch">Przeciągnij mapę palcem · stuknij kartę, żeby wysłać jednostkę · karta artylerii, potem stuknij cel · stuknij minimapę, żeby skoczyć · ✋ zbiera wojsko w jednym miejscu · tylko piechota (pierwsza karta) zdobywa miasto.</div>
+  <div class="help help-keys">Przeciągnij mapę albo <kbd>←</kbd> <kbd>→</kbd> · <kbd>1</kbd>–<kbd>4</kbd> wysyłają jednostki · <kbd>Q</kbd> artyleria, potem kliknij cel · <kbd>E</kbd> umiejętność przywódcy · <kbd>R</kbd> zbiórka · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> ulepszenie · <kbd>P</kbd> pauza · <kbd>F</kbd> ×2 · <kbd>M</kbd> dźwięk · <kbd>N</kbd> muzyka · kliknij minimapę, żeby skoczyć · tylko piechota (pierwsza karta) zdobywa miasto.</div>
 </div>
 
 <canvas id="menuBg" aria-hidden="true"></canvas>
@@ -304,8 +309,8 @@ function setMute(m){MUTE=m;store('cyw-mute',m?'1':'0');$('#mute').textContent=m?
 function newMission(){
   const m=camp.m,enemy=camp.order[m],sc=sceneOf(),map=mapOf(sc),duel=isDuel();
   const mk=(s,f)=>{const pk=s||duel?[]:camp.perks||[],hp=600*(FAC[f].wallMul||1)*(pk.includes('wall')?1.35:1);
-    return{f,pk,up:{inf:0,ranged:pk.includes('vet')?1:0,heavy:0,siege:0},gold:pk.includes('gold')?140:60,cool:8,next:'inf',lead:30,buff:0,frozen:0,noInc:0,retreat:0,fake:0,ret:null,rd:dirOf(s),cityX:s?WORLD-90:90,wall:{x:s?WORLD-430:430,hp,max:hp,cd:0}}};
-  G={m,sc,map,duel,boss:bossMission()?'waiting':null,S:[mk(0,camp.me),mk(1,enemy)],units:[],shots:[],vis:[],parts:[],cam:0,aim:false,over:false,t:0,uid:0,ticker:'',shake:0,
+    return{f,pk,up:{inf:0,ranged:pk.includes('vet')?1:0,heavy:0,siege:0},gold:pk.includes('gold')?140:60,cool:8,next:'inf',lead:30,buff:0,frozen:0,noInc:0,retreat:0,fake:0,ret:null,hold:null,rd:dirOf(s),cityX:s?WORLD-90:90,wall:{x:s?WORLD-430:430,hp,max:hp,cd:0}}};
+  G={m,sc,map,duel,boss:bossMission()?'waiting':null,S:[mk(0,camp.me),mk(1,enemy)],units:[],shots:[],vis:[],parts:[],cam:0,aim:false,over:false,t:0,uid:0,ticker:'',shake:0,drop:null,nextDrop:30,
      diff:duel?1:(DIFF0+DIFFM*m)*dOf().inc,paused:false,speed:1,
      scorch:[],st:{sent:[0,0],lost:[0,0],arty:[0,0]},pts:map.pts.map(p=>({...p,owner:-1,prog:0}))};
   $('#hudFac').textContent=duel?'Pojedynek':FAC[camp.me].name;$('#hudFac').style.color=duel?'':FAC[camp.me].col;$('#game').classList.toggle('duel',duel);
@@ -339,6 +344,17 @@ function fireArty(s,x){
   if(s==0||G.duel)log(`${FAC[S.f].arty}: ognia!`);
   return true;
 }
+const DROPS=[
+ {name:'walizkę z gotówką',col:'#fee761',sign:'$',fn:S=>{S.gold+=60},msg:'+60 złota, bez paragonu.'},
+ {name:'apteczkę',col:'#e43b44',sign:'+',fn:(S,s)=>{for(const u of G.units)if(u.s==s)u.hp=Math.min(u.max,u.hp+u.max*.4)},msg:'Wojsko leczy się bez kolejki.'},
+ {name:'skrzynię amunicji',col:'#f77622',sign:'!',fn:S=>{S.cool=0},msg:'Artyleria gotowa od ręki.'}];
+function drops(dt){ // co jakiś czas na środek mapy spada skrzynia; bierze ją pierwsza jednostka, która dojdzie
+  const D=G.drop;
+  if(!D){if((G.nextDrop-=dt)<=0){G.drop={...pick(DROPS),x:rnd(MID-330,MID+330),t:0};log(`Zrzut zaopatrzenia! Kto pierwszy, ten bierze ${G.drop.name}.`)}return}
+  D.t+=dt;const u=D.t>2.5&&G.units.find(u=>u.k!='boss'&&Math.abs(u.x-D.x)<26);
+  if(u){const S=G.S[u.s];D.fn(S,u.s);sfx('capture');burst(D.x,floorAt(D.x)-20,D.col,30,160,'confetti');log(`${FAC[S.f].name} przejmują ${D.name}. ${D.msg}`)}
+  if(u||D.t>30){G.drop=null;G.nextDrop=rnd(30,50)}
+}
 function spawnBoss(){
   const S=G.S[1],hp=KIND.boss.hp*(FAC[S.f].hpMul||1);G.boss='alive';
   G.units.push({id:G.uid++,lv:0,s:1,k:'boss',x:S.cityX-40,hp,max:hp,cd:0,lane:14,ph:0,at:9,mov:false});
@@ -353,9 +369,11 @@ function target(u){
   return null;
 }
 const unitY=u=>floorAt(u.x)-4+u.lane*.55,US=1.7,USB=US*1.5,sizeOf=u=>u.k=='boss'?1.6:u.big?USB:US; // skala jednostek w grze (zwykła, olbrzym, przywódca)
+const DUG=.7;
 function hit(u,t){
   const K=KIND[u.k],isWall=!('k' in t),miss=K.range>60&&G.S[1-u.s].fake>0;
-  const dmg=miss?0:K.dmg*(FAC[G.S[u.s].f].atk||1)*(G.S[u.s].buff>0?1.5:1)*(u.big?2:1)*(1+.2*(u.lv||0))*(has(u.s,'dmg')?1.1:1)*(isWall?(K.wallMul||1):(K.unitMul||1));
+  const H=isWall?null:G.S[t.s].hold,dug=H!=null&&Math.abs(t.x-H)<130?DUG:1; // zebrani osłaniają się nawzajem (artylerii to nie dotyczy)
+  const dmg=miss?0:dug*K.dmg*(FAC[G.S[u.s].f].atk||1)*(G.S[u.s].buff>0?1.5:1)*(u.big?2:1)*(1+.2*(u.lv||0))*(has(u.s,'dmg')?1.1:1)*(isWall?(K.wallMul||1):(K.unitMul||1));
   t.hp-=dmg;u.at=0;
   if(u.k=='boss'&&!isWall){G.shake=Math.max(G.shake,4);for(const e of G.units)if(e!=t&&e.s!=u.s&&Math.abs(e.x-t.x)<40){e.hp-=dmg;text(e.x,unitY(e)-52,Math.round(dmg))}} // cios obszarowy
   const ty=isWall?FLOOR-50:unitY(t)-29;sfx(K.range>60?'shot':'hit');
@@ -385,6 +403,7 @@ function step(dt){
     const t=target(u);
     if(t){if(u.cd<=0){hit(u,t);u.cd=K.rate}continue}
     const nx=u.x+d*K.speed*(FAC[G.S[u.s].f].speedMul||1)*(G.map.bridge&&Math.abs(u.x-MID)<85?.5:1)*dt,w=G.S[1-u.s].wall,city=G.S[1-u.s].cityX;
+    const H=G.S[u.s].hold;if(H!=null&&u.k!='boss'&&(H-nx)*d<u.lane*2.4&&!((nx-H)*d<60&&G.units.some(e=>e.s!=u.s&&Math.abs(e.x-u.x)<190)))continue; // zbiórka: rozstaw wg toru; na wroga w pobliżu wychodzą krok przed linię
     if(w.hp>0&&(w.x-nx)*d<14)continue;
     if((city-nx)*d<40){if(K.capture&&!(u.s==0&&G.boss=='alive'))return win(u.s);continue}
     u.x=nx;u.mov=true;u.ph+=dt*K.speed*.22;
@@ -405,7 +424,7 @@ function step(dt){
     for(let i=0;i<14;i++)G.parts.push({x:sh.x1+rnd(-30,30),y:fy-10,vx:rnd(-20,20),vy:rnd(-40,-15),life:1.6,max:1.6,col:'rgba(60,55,60,.55)',size:rnd(10,20),type:'smoke'});
     G.vis.push({type:'flash',x:sh.x1,t:0,dur:.35},{type:'ring',x:sh.x1,t:0,dur:.55});G.scorch.push({x:sh.x1,t:G.t})}}
   G.scorch=G.scorch.filter(m=>G.t-m.t<15);
-  G.shots=G.shots.filter(s=>!s.done);
+  G.shots=G.shots.filter(s=>!s.done);drops(dt);
   for(const v of G.vis)v.t+=dt;G.vis=G.vis.filter(v=>v.t<v.dur);
   for(const p of G.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.type!='smoke'&&p.type!='text')p.vy+=420*dt;if(p.type=='text')p.vy*=.95;
     if(p.type!='smoke'&&p.type!='text'&&p.y>floorAt(p.x)+16){p.y=floorAt(p.x)+16;p.vy*=-.3;p.vx*=.6}}
@@ -434,6 +453,13 @@ function ai(s,D=dOf().ai){
     for(const u of foe){const n=foe.filter(v=>Math.abs(v.x-u.x)<50).length;if(n>bn||near(300)(u)&&n>=1&&bn<2){bn=n;bx=u.x}}
     if(bx!=null)fireArty(s,bx+Math.random()*30-15);
   }
+}
+// zbiórka: wojsko czeka na linii najdalszej jednostki (co najmniej przed własnym murem), aż padnie rozkaz „naprzód”
+function toggleHold(s){
+  const S=G.S[s],d=dirOf(s);if(G.over||G.paused)return;
+  if(S.hold!=null)S.hold=null;
+  else{const base=S.wall.x+d*90;S.hold=G.units.filter(u=>u.s==s&&u.k!='boss').reduce((m,u)=>(u.x-m)*d>0?u.x:m,base)}
+  if(!s||G.duel){sfx('spawn');log(S.hold!=null?`${FAC[S.f].name}: zbiórka! Wojsko trzyma linię i obrywa o 30% mniej.`:`${FAC[S.f].name}: naprzód!`)}
 }
 const leadCd=s=>has(s,'lead')?45:60;
 function useLeader(s){
@@ -1285,6 +1311,14 @@ function site(c,p,t){
   banner(c,x+40,b,col,t,1,p.owner<0?'?':FAC[G.S[p.owner].f].sigil,20);
   if(p.prog!=0&&Math.abs(p.prog)<1){c.strokeStyle=FAC[G.S[p.prog>0?0:1].f].col;c.lineWidth=3;c.lineCap='round';c.beginPath();c.arc(x+40,b-44,9,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.abs(p.prog));c.stroke();c.strokeStyle='rgba(0,0,0,.3)'}
 }
+function crate(c,D,t){
+  const k=Math.min(1,D.t/2.5),y=floorAt(D.x)+6-(1-k)*300,a=(1-k)*Math.sin(t*3)*.15;
+  c.save();c.translate(D.x,y);c.rotate(a);
+  if(k<1){for(const q of[-20,-7,7,20])line(c,q*.6,-26,q,-62,1.2,'#ead4aa');c.fillStyle='#f6757a';c.beginPath();c.arc(0,-60,28,Math.PI,0);c.fill();c.fillStyle='#ffffff';c.beginPath();c.moveTo(-9,-60);c.quadraticCurveTo(0,-116,9,-60);c.fill()}
+  else if(D.t<26||t*4%1<.6)glow(c,D.x,y-14,40,.45,'254,231,97'); // ostatnie 4 s: miga
+  c.fillStyle='#b86f50';c.fillRect(-15,-27,30,27);c.fillStyle='#733e39';for(const q of[-27,-15,-3])c.fillRect(-15,q,30,2.5);c.fillStyle=D.col;c.fillRect(-7,-21,14,14);
+  c.fillStyle='#181425';c.font='700 13px "Pixelify Sans",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(D.sign,0,-13);c.restore();
+}
 function draw(){
   if(!BG)buildBG();
   const camR=Math.round(G.cam*DPR)/DPR,t=G.t,D=DPR,R=v=>Math.round(v*D);
@@ -1309,6 +1343,8 @@ function draw(){
   for(const x of[spx,fxx]){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,spC.width,spC.height);world(x);x.globalAlpha=1}
   const c=spx,F=fxx;
   for(const p of G.pts)if(p.x>camR-100&&p.x<camR+VW+100)site(c,p,t);
+  for(let s=0;s<2;s++){const S=G.S[s];if(S.hold!=null&&(!s||G.duel))banner(c,S.hold+dirOf(s)*26,floorAt(S.hold)+4,FAC[S.f].col,t,dirOf(s),'',24)}
+  if(G.drop)crate(c,G.drop,t);
   for(let s=0;s<2;s++){castle(c,G.S[s],t,s);fort(c,G.S[s],t,s);const S=G.S[s];
     if(!G.over&&!G.paused&&Math.random()<.06)G.parts.push({x:S.cityX+rnd(-30,30),y:FLOOR-rnd(90,120),vx:rnd(2,8),vy:rnd(-16,-8),life:3,max:3,col:'rgba(139,155,180,.35)',size:rnd(6,11),type:'smoke'}); // dym znad miasta
     glow(c,S.cityX,FLOOR-30,90,.22)}
@@ -1395,6 +1431,7 @@ function overlay(camR,sh){
   const mw=VW-24,mx=x=>Math.round((12+x/WORLD*mw)/PX)*PX;
   o.fillStyle='#181425';o.fillRect(10,8,mw+4,22);o.fillStyle='#262b44';o.fillRect(12,10,mw,18);
   for(const p of G.pts){o.fillStyle=p.owner<0?'#c0cbdc':FAC[G.S[p.owner].f].col;o.fillRect(mx(p.x)-2,16,6,6)}
+  if(G.drop&&G.t%.6<.4){o.fillStyle='#fee761';o.fillRect(mx(G.drop.x)-3,11,6,6)}
   for(let s=0;s<2;s++){const S=G.S[s];o.fillStyle=FAC[S.f].col;o.fillRect(mx(S.cityX)-6,12,12,14);if(S.wall.hp>0)o.fillRect(mx(S.wall.x),12,2,14)}
   for(const u of G.units){o.fillStyle=FAC[G.S[u.s].f].col;o.fillRect(mx(u.x),14+u.s*6,2,4)}
   o.strokeStyle='#feae34';o.lineWidth=2;o.strokeRect(mx(camR)+1,9,Math.round(VW/WORLD*mw/PX)*PX,20);
@@ -1432,7 +1469,7 @@ function showBrief(){
   const e=camp.order[camp.m],sc=sceneOf(),map=mapOf(sc),duel=isDuel(),A=FAC[camp.me],B=FAC[e];
   $('#briefTitle').textContent=duel?'Pojedynek':B.city;
   $('#briefNo').textContent=[duel?`${A.name} kontra ${B.name}`:isEndless()?`Miasto ${camp.m+1}`:`Misja ${camp.m+1} z ${camp.order.length}`,...(duel?[]:[`${A.leader.name} kontra ${B.leader.name}`]),`mapa: ${map.name}`,themeOf(sc).name,...(duel?[]:[dOf().name])].join(' · ');
-  $('#briefText').textContent=(duel?'Gracz 1: klawisze 1–4, Q artyleria, E umiejętność. Gracz 2: klawisze 7–0, U artyleria, I umiejętność. Shift z cyfrą ulepsza. Artyleria: pierwsze naciśnięcie puszcza celownik w ruch, drugie strzela.':B.brief)+' '+map.txt+(bossMission()?` Uwaga: ${B.leader.name} wyjdzie na pole osobiście.`:'');
+  $('#briefText').textContent=(duel?'Gracz 1: klawisze 1–4, Q artyleria, E umiejętność, R zbiórka. Gracz 2: klawisze 7–0, U artyleria, I umiejętność, O zbiórka. Shift z cyfrą ulepsza. Artyleria: pierwsze naciśnięcie puszcza celownik w ruch, drugie strzela.':B.brief)+' '+map.txt+(bossMission()?` Uwaga: ${B.leader.name} wyjdzie na pole osobiście.`:'');
   if(!duel)store(saveKey(),JSON.stringify(camp));
   // premie: jedna za każdą wygraną misję; propozycje siedzą w zapisie, więc odświeżenie strony ich nie przelosuje
   const left=Object.keys(PERKS).filter(p=>!camp.perks.includes(p)),due=!duel&&left.length>0&&camp.perks.length<camp.m;
@@ -1456,7 +1493,7 @@ $('#briefGo').onclick=()=>{$('#brief').hidden=true;$('#game').hidden=false;resiz
 let ctl=[];
 function buildControls(s,box){
   const f=G.S[s].f,F=FAC[f],cards=[];box.innerHTML='';$('#side'+s).innerHTML='';
-  if(G.duel){const h=$('#side'+s);h.innerHTML=`<b style="color:${F.col}">${F.name}</b><span></span>`}
+  if(G.duel){const h=$('#side'+s);h.innerHTML=`<b style="color:${F.col}">${F.name}</b><button class="chip hold"></button><span></span>`;h.querySelector('button').onclick=()=>toggleHold(s)}
   const card=(name,sub,key,fn)=>{const b=document.createElement('button');b.className='uc';b.style.setProperty('--c',F.col);b.onclick=fn;
     b.innerHTML=`<canvas class="pt" width="32" height="28"></canvas><div class="tx"><b>${name}</b><small>${sub}</small><small></small></div><span class="key">${key}</span><i class="bar"></i>`;return b};
   KEYS.forEach((k,i)=>{
@@ -1477,6 +1514,7 @@ const TUT=[
  ['Farmy dają złoto, kopalnie przyspieszają artylerię. Postój wojskiem przy fladze, aż pasek się zapełni.',()=>G.pts.some(p=>p.owner==0)],
  ['Artyleria: kliknij jej kartę (albo Q), potem wskaż cel na mapie.',()=>G.st.arty[0]>0],
  ['Gdy karta przywódcy się naładuje, użyj jej (E). Każdy przywódca ma inną umiejętność.',()=>G.usedLead],
+ ['Zbiórka (R) zatrzymuje wojsko: razem obrywa o 30% mniej, ale uważaj na artylerię. Naprzód wysyła całą grupę.',()=>G.S[0].hold!=null],
  ['Rozbij mur wroga i wprowadź piechotę do jego miasta. Powodzenia!',()=>G.t-G.tutT>7]];
 function endTut(){store('cyw-tut','1');if(G)G.tut=null;$('#tip').hidden=true}
 function tutorial(){
@@ -1488,15 +1526,15 @@ $('#tipSkip').onclick=endTut;
 function setPause(p){if(!G||G.over)return;G.paused=p;G.aim=false;$('#pause').hidden=!p;$('#pauseBtn').textContent=p?'▶':'⏸'}
 function setSpeed(v){if(!G)return;G.speed=v;$('#speedBtn').textContent='×'+v}
 let camHold=0; // pojedynek: po ręcznym przesunięciu kamera chwilę nie goni frontu
-$('#pauseBtn').onclick=()=>setPause(!G.paused);$('#speedBtn').onclick=()=>setSpeed(G.speed==2?1:2);$('#resume').onclick=()=>setPause(false);$('#quit').onclick=()=>{setPause(false);menu()};
+$('#holdBtn').onclick=()=>toggleHold(0);$('#pauseBtn').onclick=()=>setPause(!G.paused);$('#speedBtn').onclick=()=>setSpeed(G.speed==2?1:2);$('#resume').onclick=()=>setPause(false);$('#quit').onclick=()=>{setPause(false);menu()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!$('#game').hidden)setPause(true)});
 function hud(){
   tutorial();
   const S0=G.S[0],put=(e,t)=>{if(e.textContent!=t)e.textContent=t}; // DOM ruszamy tylko, gdy coś się zmieniło
   put($('#hudGold'),''+Math.floor(S0.gold));put($('#hudInc'),`+${income(0).toFixed(1)}/s`);
   for(const[id,t]of[['#hudFarm','farm'],['#hudMine','mine']])put($(id),`${owned(0,t)}/${G.pts.filter(p=>p.type==t).length}`);
-  ctl.forEach(({cards,a,ld},s)=>{const S=G.S[s];
-    if(G.duel)put($('#side'+s).lastChild,`💰 ${Math.floor(S.gold)} +${income(s).toFixed(1)}/s · farmy ${owned(s,'farm')} · kopalnie ${owned(s,'mine')}`);
+  ctl.forEach(({cards,a,ld},s)=>{const S=G.S[s],hb=G.duel?$('#side'+s+' .hold'):$('#holdBtn');put(hb,(S.hold!=null?'⚔ Naprzód':'✋ Zbiórka')+(G.duel?` (${s?'O':'R'})`:''));hb.classList.toggle('on',S.hold!=null);
+    if(G.duel)put($('#side'+s).lastChild,`💰 ${Math.floor(S.gold)} +${income(s).toFixed(1)}/s · 🌻 ${owned(s,'farm')} · ⛏️ ${owned(s,'mine')}`);
     for(const[b,k,up]of cards){const c=cost(s,k);b.disabled=S.gold<c;b.style.setProperty('--p',Math.min(1,S.gold/c));
       const lv=S.up[k],uc=upCost(s,k);put(up,lv>=3?'★★★ maks.':`${'★'.repeat(lv)}⬆ ${uc}`);up.disabled=lv>=3||S.gold<uc;up.title=lv>=3?'Maksymalny poziom':`Ulepsz (Shift+${(s?'7890':'1234')[KEYS.indexOf(k)]}): +20% życia i obrażeń za ${uc} złota`}
     const R=reload(s),aim=G.duel?S.ret!=null:G.aim,sm=e=>e.querySelectorAll('small');a.classList.toggle('on',aim);a.disabled=S.cool>0;a.style.setProperty('--p',1-S.cool/R);
@@ -1526,9 +1564,10 @@ addEventListener('keydown',e=>{
   const dg=e.code.startsWith('Digit')?e.code[5]:'',i2='7890'.indexOf(dg);
   if(e.shiftKey&&dg>='1'&&dg<='4'){upgrade(0,KEYS[dg-1]);return}
   if(G.duel){if(dg&&i2>=0){e.shiftKey?upgrade(1,KEYS[i2]):spawn(1,KEYS[i2]);return}
-    if(e.repeat)return;if(e.key=='u'||e.key=='U')toggleAim(1);if(e.key=='i'||e.key=='I')useLeader(1)}
+    if(e.repeat)return;if(e.key=='u'||e.key=='U')toggleAim(1);if(e.key=='i'||e.key=='I')useLeader(1);if(e.key=='o'||e.key=='O')toggleHold(1)}
   const i='1234'.indexOf(e.key);if(i>=0)spawn(0,KEYS[i]);
   if((e.key=='q'||e.key=='Q')&&!e.repeat)toggleAim(0);
+  if((e.key=='r'||e.key=='R')&&!e.repeat&&!e.metaKey&&!e.ctrlKey)toggleHold(0);
   if(e.key=='e'||e.key=='E')useLeader(0);
   if(e.key=='Escape')G.aim=false;
   if(e.key.startsWith('Arrow'))e.preventDefault();

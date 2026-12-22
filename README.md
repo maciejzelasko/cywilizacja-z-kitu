@@ -10,6 +10,8 @@ Tryby:
 
 Frakcje: Kitowcy, Komitet Obrony Demokracji, Eurokołhoźnicy, Front Gaśnicowy, Pisiory, Feminazistki, Foliarze, Januszex — każda z własnymi jednostkami, miastem, murem i przywódcą z umiejętnością specjalną.
 
+Co jakiś czas na środek mapy spada skrzynia z zaopatrzeniem (złoto, leczenie albo gotowa artyleria). Bierze ją strona, której jednostka dojdzie pierwsza.
+
 Na starcie wybierasz poziom trudności (łatwy, normalny, trudny); na wyższych AI kontruje twoje jednostki i kupuje ulepszenia. Postęp kampanii zapisuje się w przeglądarce.
 
 Mapy: równina, most (wojsko idzie po nim wolniej), zagłębie (trzy kopalnie), wzgórze (większy zasięg strzelców i machin) i żniwa (cztery farmy). Misje toczą się o różnej porze i w innej pogodzie (zachód słońca, południe, deszcz, noc, śnieżyca). Dźwięki są generowane w przeglądarce, bez plików audio.
@@ -21,6 +23,7 @@ Cała gra to jeden plik: `cywilizacja-z-kitu.html` (czysty JavaScript + canvas, 
 - `1`–`4` wysyłają jednostki (tylko piechota zdobywa miasto)
 - `Q` artyleria, potem kliknij cel
 - `E` umiejętność przywódcy
+- `R` zbiórka: wojsko trzyma linię i obrywa o 30% mniej (artylerii to nie dotyczy); drugie naciśnięcie wysyła wszystkich naprzód
 - `←` `→` lub przeciąganie przewijają mapę, klik w minimapę skacze
 - `Shift`+`1`–`4` ulepsza typ jednostki (+20% życia i obrażeń, do 3 poziomów; też przycisk ⬆ na karcie)
 - `P` lub spacja: pauza · `F`: prędkość ×2
@@ -36,6 +39,7 @@ Cała gra to jeden plik: `cywilizacja-z-kitu.html` (czysty JavaScript + canvas, 
 | Ulepszenia | `Shift`+`1`–`4` | `Shift`+`7`–`0` |
 | Artyleria | `Q` | `U` |
 | Umiejętność | `E` | `I` |
+| Zbiórka | `R` | `O` |
 
 Artyleria: pierwsze naciśnięcie puszcza celownik w ruch, drugie strzela. Kamera sama idzie za frontem.
 
