@@ -1,12 +1,18 @@
 # Cywilizacja z Dykty
 
-Satyryczna gra strategiczna w czasie rzeczywistym, rysowana w rozdzielczości ekranu: dwa miasta na końcach przewijanej mapy, wojsko, farmy, kopalnie, mury i artyleria. Wygrywa ten, kto wprowadzi piechotę do miasta przeciwnika. Kampania to po jednej misji przeciw każdej z pozostałych frakcji.
+Satyryczna gra strategiczna w czasie rzeczywistym, rysowana w rozdzielczości ekranu: dwa miasta na końcach przewijanej mapy, wojsko, farmy, kopalnie, mury i artyleria. Wygrywa ten, kto wprowadzi piechotę do miasta przeciwnika.
+
+Tryby:
+
+- **Kampania**: po jednej misji przeciw każdej z pozostałych frakcji. Po każdej wygranej wybierasz jedną z trzech premii (np. tańsza piechota, grubszy mur), a w ostatniej misji na pole wychodzi przywódca wroga i trzeba go pokonać przed zdobyciem miasta.
+- **Bez końca**: kolejne miasta, coraz bogatszy wróg, co piąte miasto przywódca na polu. Jedna porażka kończy passę, rekord zostaje w przeglądarce.
+- **Dwóch graczy**: pojedynek na jednej klawiaturze.
 
 Frakcje: Kitowcy, Komitet Obrony Demokracji, Eurokołhoźnicy, Front Gaśnicowy, Pisiory, Feminazistki, Foliarze, Januszex — każda z własnymi jednostkami, miastem, murem i przywódcą z umiejętnością specjalną.
 
 Na starcie wybierasz poziom trudności (łatwy, normalny, trudny); na wyższych AI kontruje twoje jednostki i kupuje ulepszenia. Postęp kampanii zapisuje się w przeglądarce.
 
-Każda misja toczy się o innej porze i w innej pogodzie (zachód słońca, południe, deszcz, noc, śnieżyca). Dźwięki są generowane w przeglądarce, bez plików audio.
+Mapy: równina, most (wojsko idzie po nim wolniej), zagłębie (trzy kopalnie), wzgórze (większy zasięg strzelców i machin) i żniwa (cztery farmy). Misje toczą się o różnej porze i w innej pogodzie (zachód słońca, południe, deszcz, noc, śnieżyca). Dźwięki są generowane w przeglądarce, bez plików audio.
 
 Cała gra to jeden plik: `cywilizacja-z-kitu.html` (czysty JavaScript + canvas, bez zależności).
 
@@ -21,6 +27,17 @@ Cała gra to jeden plik: `cywilizacja-z-kitu.html` (czysty JavaScript + canvas, 
 - `M` wycisza i włącza dźwięk (też przycisk 🔊 w pasku u góry)
 - `N` włącza i wyłącza muzykę (przycisk 🎵)
 - na telefonie: przeciąganie palcem i stukanie w karty; pierwsza misja ma samouczek
+
+### Dwóch graczy
+
+| | Gracz 1 (lewa strona) | Gracz 2 (prawa strona) |
+|---|---|---|
+| Jednostki | `1`–`4` | `7`–`0` |
+| Ulepszenia | `Shift`+`1`–`4` | `Shift`+`7`–`0` |
+| Artyleria | `Q` | `U` |
+| Umiejętność | `E` | `I` |
+
+Artyleria: pierwsze naciśnięcie puszcza celownik w ruch, drugie strzela. Kamera sama idzie za frontem.
 
 ## Uruchomienie w Dockerze
 
