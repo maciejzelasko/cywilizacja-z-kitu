@@ -1,5 +1,12 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY index.html ./
+COPY src ./src
+RUN npm run build
+
 FROM nginx:1.27-alpine
-COPY cywilizacja-z-kitu.html /tmp/game.html
-# plik gry nie ma <!doctype> (format artefaktu), więc doklejamy go przy budowaniu
-RUN { echo '<!doctype html><html lang="pl"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'; cat /tmp/game.html; } > /usr/share/nginx/html/index.html && rm /tmp/game.html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

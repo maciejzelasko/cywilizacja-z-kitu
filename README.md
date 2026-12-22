@@ -16,7 +16,11 @@ Na starcie wybierasz poziom trudności (łatwy, normalny, trudny); na wyższych 
 
 Mapy: równina, most (wojsko idzie po nim wolniej), zagłębie (trzy kopalnie), wzgórze (większy zasięg strzelców i machin) i żniwa (cztery farmy). Misje toczą się o różnej porze i w innej pogodzie (zachód słońca, południe, deszcz, noc, śnieżyca). Dźwięki są generowane w przeglądarce, bez plików audio.
 
-Cała gra to jeden plik: `cywilizacja-z-kitu.html` (czysty JavaScript + canvas, bez zależności).
+Kod: czysty JavaScript + canvas w `src/main.js`, style w `src/style.css`, budowanie w Vite, adresy ekranów w routerze Navigo.
+
+## Adresy
+
+`/` to menu, a każdy tryb (`kampania`, `bez-konca`, `pojedynek`) ma `/<tryb>/odprawa`, `/<tryb>/bitwa` i `/<tryb>/wynik`. „Wstecz” w trakcie bitwy pauzuje grę, drugie „wstecz” wychodzi. Sama bitwa nie jest zapisywana, więc po odświeżeniu wracasz do odprawy.
 
 ## Sterowanie
 
@@ -42,6 +46,13 @@ Cała gra to jeden plik: `cywilizacja-z-kitu.html` (czysty JavaScript + canvas, 
 | Zbiórka | `R` | `O` |
 
 Artyleria: pierwsze naciśnięcie puszcza celownik w ruch, drugie strzela. Kamera sama idzie za frontem.
+
+## Uruchomienie lokalnie
+
+```bash
+npm install
+npm run dev
+```
 
 ## Uruchomienie w Dockerze
 

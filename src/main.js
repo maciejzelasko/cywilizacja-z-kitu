@@ -1,197 +1,5 @@
-<meta charset="utf-8">
-<title>Cywilizacja z Dykty</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Pixelify+Sans:wght@400;500;700&display=swap">
-<style>
-/* Layout: pas statusu, panoramiczne pole bitwy o zachodzie słońca, karty rozkazów z portretami */
-:root{
-  --bg:#181425; --glass:#262b44; --line:#3a4466; --ink:#ead4aa; --muted:#8b9bb4;
-  --sun:#feae34; --danger:#e43b44; --deep:#181425;
-  --display:"Jacquard 12","Pixelify Sans",monospace; --body:"Pixelify Sans",system-ui,monospace;
-  color-scheme:dark;
-}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;box-sizing:border-box}
-h1,h2{font-family:var(--display);font-weight:800;margin:0;text-wrap:balance}
-h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:.95;background:linear-gradient(180deg,#ffe1b8,var(--sun) 60%,#c9724a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.hud .fac{font-family:var(--display);font-size:1.6rem;font-weight:800;margin-right:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px)}
-.chip em{font-style:normal;color:var(--muted)}
-.stage{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--line)}
-canvas#cv{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
-canvas#cv.aim{cursor:crosshair}
-#ticker{position:absolute;left:12px;bottom:10px;right:12px;font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
-.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media (min-width:1180px){.controls{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media (max-width:560px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.uc .tx{padding-right:12px}
-button{font:inherit;color:var(--ink);cursor:pointer}
-button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
-.uc{position:relative;display:flex;gap:10px;align-items:center;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:12px;padding:8px 12px 12px 8px;overflow:hidden;transition:transform .12s,border-color .12s}
-.uc:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(240,180,122,.6)}
-.uc:active:not(:disabled){transform:translateY(0)}
-.uc:disabled{cursor:default}
-.uc:disabled .pt,.uc:disabled .tx{opacity:.45}
-.uc .pt{width:64px;height:56px;flex:none;border-radius:8px;background:radial-gradient(circle at 50% 80%,rgba(240,180,122,.25),transparent 70%)}
-.uc .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
-.uc b{font-weight:500;font-size:13.5px;line-height:1.2}
-.uc small{color:var(--muted);font-size:11.5px}
-.uc .key{position:absolute;top:6px;right:8px;font-size:11px;color:var(--muted)}
-.uc .bar{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0)*100%);background:var(--c,var(--sun));transition:width .2s}
-.uc.on{border-color:var(--sun);box-shadow:0 0 0 2px rgba(240,180,122,.35) inset}
-.help{font-size:12px;color:var(--muted)}
-kbd{font-family:var(--body);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
-.overlay{position:fixed;inset:0;background:rgba(10,10,16,.78);backdrop-filter:blur(10px);display:flex;align-items:flex-start;justify-content:center;padding:16px;z-index:5;overflow:auto}
-.card{margin:auto;max-width:960px;width:100%;display:flex;flex-direction:column;gap:16px}
-.card p{max-width:62ch;color:var(--muted);line-height:1.55;margin:0}
-.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
-.facs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media (max-width:560px){.facs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.fc b{overflow-wrap:anywhere}
-.fc{display:flex;flex-direction:column;gap:8px;text-align:left;padding:0 0 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));overflow:hidden;transition:transform .15s,border-color .15s}
-.fc:hover{transform:translateY(-3px);border-color:var(--c)}
-.fc canvas{width:100%;height:auto;display:block;background:linear-gradient(180deg,#3a3355,#c98a63);}
-.fc b{font-family:var(--display);font-size:1.5rem;font-weight:800;color:var(--c);padding:0 14px}
-.fc span{color:var(--muted);font-size:12.5px;line-height:1.45;padding:0 14px}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-.btn{background:linear-gradient(180deg,#ffd29e,var(--sun));color:#2a1a10;border:0;border-radius:999px;padding:10px 20px;font-weight:700}
-.btn.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--line)}
-.brief canvas{width:100%;max-width:420px;height:auto;border-radius:12px}
-@media (prefers-reduced-motion:reduce){.uc,.fc{transition:none}}
-/* styl retro: kwadratowe ramki z twardym cieniem */
-canvas#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-h1{font-weight:400;letter-spacing:.01em;background:none;color:var(--sun);text-shadow:3px 3px 0 #b55088,6px 6px 0 var(--deep)}
-.hud .fac{font-weight:400;font-size:2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.chip{white-space:nowrap}.hud .chip{flex:none}
-.chip,.uc,.fc,.btn,.stage,kbd,.uc .pt{border-radius:0}
-.chip{background:var(--glass);border:0;box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--deep);backdrop-filter:none}
-.stage{box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--line),8px 10px 0 6px var(--deep)}
-.uc{background:var(--glass);border:0;box-shadow:inset 0 0 0 2px var(--line),inset -3px -4px 0 rgba(0,0,0,.35),3px 3px 0 var(--deep)}
-.uc:hover:not(:disabled){border:0;box-shadow:inset 0 0 0 2px var(--sun),inset -3px -4px 0 rgba(0,0,0,.35),3px 3px 0 var(--deep)}
-.uc.on{box-shadow:inset 0 0 0 2px var(--sun),0 0 0 2px var(--sun)}
-.uc .pt{background:#3a4466;box-shadow:inset 0 0 0 2px var(--deep)}
-.uc .bar{height:4px}
-.fc{background:var(--glass);border:0;box-shadow:inset 0 0 0 2px var(--line),4px 4px 0 var(--deep)}
-.fc:hover{box-shadow:inset 0 0 0 2px var(--c),4px 4px 0 var(--deep)}
-.fc b,.brief h1{font-weight:400}
-.fc b{font-size:1.8rem}
-.btn{background:var(--sun);color:var(--deep);box-shadow:inset -3px -3px 0 #d77643,inset 3px 3px 0 #fee761,3px 3px 0 var(--deep)}
-.btn.ghost{background:var(--glass);color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--deep)}
-.overlay{background:rgba(24,20,37,.92);backdrop-filter:none}
-kbd{border:0;box-shadow:inset 0 0 0 2px var(--line);padding:1px 6px}
-.brief canvas{border-radius:0;box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--line)}
-#ticker{font-size:14px;text-shadow:2px 2px 0 var(--deep)}
-#mute,#music,#pauseBtn,#speedBtn,.hold{border:0}.hold{color:var(--sun)}.hold.on{background:var(--sun);color:var(--deep)}#pauseBtn{margin-left:auto}
-#pause{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(24,20,37,.65);text-align:center}
-#pause h2{font-size:3rem;font-weight:400;color:var(--sun);text-shadow:3px 3px 0 var(--deep)}#pause small{color:var(--muted)}
-.row .btn.on{background:var(--sun);color:var(--deep);box-shadow:inset -3px -3px 0 #d77643,inset 3px 3px 0 #fee761,3px 3px 0 var(--deep)}
-.ucw{position:relative;display:flex;min-width:0}.ucw .uc{flex:1;min-width:0;padding-bottom:24px}
-.up{position:absolute;right:6px;bottom:8px;font:inherit;font-size:11px;padding:2px 6px;background:var(--deep);color:var(--sun);border:0;box-shadow:inset 0 0 0 1px var(--sun)}
-.up:disabled{color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);cursor:default}
-button{touch-action:manipulation}
-#menuBg{position:fixed;inset:0;width:100%;height:100%;z-index:4;display:block}
-#start{background:linear-gradient(180deg,rgba(24,20,37,.35),rgba(24,20,37,.8))}
-#start .card{background:rgba(24,20,37,.82);box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--line);padding:20px}
-#tip{position:absolute;left:50%;top:42px;transform:translateX(-50%);width:max-content;max-width:min(560px,92%);background:var(--glass);box-shadow:inset 0 0 0 2px var(--sun),4px 4px 0 var(--deep);padding:8px 8px 8px 14px;font-size:14px;line-height:1.4;display:flex;gap:12px;align-items:center;z-index:2}
-#tip .btn{padding:4px 10px;font-size:12px;flex:none}
-.help-touch{display:none}
-@media (pointer:coarse){.help-touch{display:block}.help-keys{display:none}}
-#controls2:empty,.side:empty{display:none}
-.side{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);white-space:nowrap;padding-top:6px}.side .chip{padding:3px 8px;font-size:12px;flex:none}.side b{overflow:hidden;text-overflow:ellipsis;min-width:0;font-family:var(--display);font-weight:400;font-size:1.4rem}
-.duel.wrap{max-width:max(560px,min(1180px,calc((100dvh - 400px)*2.18)));gap:8px}.duel .help{display:none}.duel .uc .pt{width:44px;height:38px}.duel .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.duel .hud .chip:not(button):not(#hudMission),.duel #holdBtn{display:none}
-@media (max-width:900px){.duel .uc .pt,.duel .uc small,.duel .uc .key{display:none}.duel .uc b{font-size:11px;overflow-wrap:anywhere}}
-.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.perks button{background:var(--glass);border:0;box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--deep);padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px}
-.perks button:hover{box-shadow:inset 0 0 0 2px var(--sun),3px 3px 0 var(--deep)}.perks b{color:var(--sun);font-weight:500}.perks small{color:var(--muted);font-size:12px;line-height:1.4}
-.btn:disabled{opacity:.4;cursor:default}
-/* telefon pionowo: wyższa scena (węższy kadr), zwarty pasek */
-@media (max-width:600px) and (orientation:portrait){
-  body{padding:8px}.wrap{gap:10px}.hud{gap:5px}.hud .fac{font-size:1.4rem;flex:1 1 60%}#hudMission{display:none}.chip{padding:6px 8px;font-size:12px}.chip em{display:none}
-  .controls{gap:7px}.uc{min-height:64px}#tip{top:30px;font-size:12px;width:94%}.perks{grid-template-columns:1fr}.duel .controls{grid-template-columns:repeat(3,minmax(0,1fr))}.duel .uc{min-height:52px}.card h1{font-size:2.2rem}}
-/* telefon poziomo: scena mieści się na wysokość, karty bez portretów w jednym rzędzie */
-@media (max-height:520px) and (orientation:landscape){
-  body{padding-block:6px}.wrap{gap:6px;max-width:calc((100dvh - 128px)*2.18)}
-  .hud{gap:4px;flex-wrap:nowrap}.hud .fac{font-size:1.3rem}.chip{padding:3px 8px;font-size:12px}#hudMission,.chip em{display:none}
-  .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.uc{padding:6px 8px 8px}.uc .pt,.uc small,.uc .key,.help{display:none}.ucw .uc{padding-bottom:22px}.uc b{font-size:12px}
-  #tip{top:32px;font-size:12px}
-  /* pojedynek: karty graczy obok siebie, każdy ma swoją stronę ekranu */
-  .duel.wrap{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;max-width:none}.duel .hud,.duel .stage{grid-column:1/-1}.duel .stage{width:calc((100dvh - 194px)*2.18);justify-self:center}
-  .duel #side0{order:1}.duel #side1{order:2}.duel #controls{order:3}.duel #controls2{order:4}.duel .controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}
-  .duel .side{gap:6px;font-size:11px;min-width:0;padding-top:12px}.duel .side b{font-size:1rem}.duel .side .chip{padding:1px 6px;font-size:11px}.duel .uc,.duel .ucw .uc{padding:4px 46px 6px 6px;min-height:36px}.duel .uc b{font-size:10px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.duel .controls>.uc{padding-right:6px}.duel .up{right:4px;font-size:10px;padding:1px 4px}}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stats div{background:var(--glass);box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 var(--deep);padding:8px 10px;display:flex;flex-direction:column;gap:2px}
-.stats small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
-.stats b{font-family:var(--display);font-weight:400;font-size:1.8rem;color:var(--sun);font-variant-numeric:tabular-nums}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
+import Navigo from 'navigo';
 
-<div class="wrap" id="game" hidden>
-  <div class="hud">
-    <span class="fac" id="hudFac"></span>
-    <button class="chip hold" id="holdBtn" title="Zbiórka / naprzód (R)"></button>
-    <span class="chip" id="hudMission"></span>
-    <span class="chip">💰 <span id="hudGold"></span> <em id="hudInc"></em></span>
-    <span class="chip">🌻 <span id="hudFarm"></span> <em>farmy</em></span>
-    <span class="chip">⛏️ <span id="hudMine"></span> <em>kopalnie</em></span>
-    <button class="chip" id="pauseBtn" title="Pauza (P / spacja)" aria-label="Pauza">⏸</button>
-    <button class="chip" id="speedBtn" title="Prędkość (F)" aria-label="Prędkość gry">×1</button>
-    <button class="chip" id="music" title="Muzyka (N)" aria-label="Wyłącz muzykę">🎵</button>
-    <button class="chip" id="mute" title="Dźwięk (M)" aria-label="Wycisz dźwięk">🔊</button>
-  </div>
-  <div class="stage">
-    <canvas id="cv"></canvas>
-    <canvas id="ov"></canvas>
-    <div id="ticker"></div>
-    <div id="pause" hidden><h2>Pauza</h2><div class="row"><button class="btn" id="resume">Wznów</button><button class="btn ghost" id="quit">Menu</button></div><small id="pauseTxt"></small></div>
-    <div id="tip" hidden><span id="tipTxt"></span><button class="btn ghost" id="tipSkip">Pomiń</button></div>
-  </div>
-  <div class="side" id="side0"></div>
-  <div class="controls" id="controls"></div>
-  <div class="side" id="side1"></div>
-  <div class="controls" id="controls2"></div>
-  <div class="help help-touch">Przeciągnij mapę palcem · stuknij kartę, żeby wysłać jednostkę · karta artylerii, potem stuknij cel · stuknij minimapę, żeby skoczyć · ✋ zbiera wojsko w jednym miejscu · tylko piechota (pierwsza karta) zdobywa miasto.</div>
-  <div class="help help-keys">Przeciągnij mapę albo <kbd>←</kbd> <kbd>→</kbd> · <kbd>1</kbd>–<kbd>4</kbd> wysyłają jednostki · <kbd>Q</kbd> artyleria, potem kliknij cel · <kbd>E</kbd> umiejętność przywódcy · <kbd>R</kbd> zbiórka · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> ulepszenie · <kbd>P</kbd> pauza · <kbd>F</kbd> ×2 · <kbd>M</kbd> dźwięk · <kbd>N</kbd> muzyka · kliknij minimapę, żeby skoczyć · tylko piechota (pierwsza karta) zdobywa miasto.</div>
-</div>
-
-<canvas id="menuBg" aria-hidden="true"></canvas>
-<div class="overlay" id="start">
-  <div class="card">
-    <h1>Cywilizacja z Dykty</h1>
-    <p>Dwa miasta, jedna droga, zero kompromisu. Wysyłaj wojsko, zajmuj farmy i kopalnie, rozwal mur przeciwnika i wprowadź piechotę do jego miasta.</p>
-    <div class="row" id="cont"></div>
-    <div class="lbl">Tryb</div>
-    <div class="row" id="modes"></div>
-    <p id="modeTxt"></p>
-    <div id="diffBox"><div class="lbl" style="margin-bottom:8px">Poziom trudności</div><div class="row" id="diffs"></div></div>
-    <div class="lbl" id="facLbl">Wybierz frakcję</div>
-    <div class="facs" id="facs"></div>
-  </div>
-</div>
-
-<div class="overlay" id="brief" hidden>
-  <div class="card brief" style="max-width:560px">
-    <div class="lbl" id="briefNo"></div>
-    <h1 id="briefTitle"></h1>
-    <canvas id="briefArt" width="210" height="75"></canvas>
-    <p id="briefText"></p>
-    <div id="perkBox"><div class="lbl" id="perkLbl" style="margin-bottom:8px"></div><div class="perks" id="perks"></div></div>
-    <div class="row"><button class="btn" id="briefGo">Do boju</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="end" hidden>
-  <div class="card brief" style="max-width:560px">
-    <h1 id="endTitle"></h1>
-    <canvas id="endArt" width="210" height="75"></canvas>
-    <p id="endText"></p>
-    <div class="stats" id="endStats"></div>
-    <div class="row" id="endBtns"></div>
-  </div>
-</div>
-
-<script>
 const $=s=>document.querySelector(s);
 let VW=960; // szerokość kadru; na telefonie w pionie węższa
 const WORLD=2400,VH=440,GROUND=318,FLOOR=GROUND+34;
@@ -315,7 +123,7 @@ function newMission(){
      scorch:[],st:{sent:[0,0],lost:[0,0],arty:[0,0]},pts:map.pts.map(p=>({...p,owner:-1,prog:0}))};
   $('#hudFac').textContent=duel?'Pojedynek':FAC[camp.me].name;$('#hudFac').style.color=duel?'':FAC[camp.me].col;$('#game').classList.toggle('duel',duel);
   BG=null;$('#hudMission').textContent=duel?`${FAC[camp.me].name} kontra ${FAC[enemy].name}`:`${isEndless()?`Miasto ${m+1}`:`Misja ${m+1}/${camp.order.length}`} · ${FAC[enemy].name}`;
-  $('#pause').hidden=true;$('#pauseBtn').textContent='⏸';$('#speedBtn').textContent='×1';$('#pauseTxt').textContent=duel?'Wyjście do menu kończy pojedynek.':'Postęp jest zapisany, możesz do niego wrócić z menu.';
+  $('#pause').hidden=true;$('#pauseBtn').textContent='⏸';$('#speedBtn').textContent='×1';
   G.tut=!camp.mode&&m==0&&store('cyw-tut')!='1'?0:null;G.tutT=0;$('#tip').hidden=true;
   ctl=[buildControls(0,$('#controls'))];if(duel)ctl.push(buildControls(1,$('#controls2')));else $('#controls2').innerHTML=$('#side0').innerHTML=$('#side1').innerHTML='';
   log(duel?`Mapa: ${map.name}. Kto pierwszy wprowadzi piechotę do miasta rywala, ten wygrywa.`:`${FAC[camp.me].name} wyruszają z miasta ${FAC[camp.me].city}. Cel: ${FAC[enemy].city}.`);
@@ -481,7 +289,7 @@ function useLeader(s){
 const saveKey=()=>isEndless()?'cyw-endless':'cyw-camp';
 function win(s){
   G.over=true;const me=s==0,enemy=camp.order[camp.m],duel=isDuel(),st=G.st,sc=sceneOf(),A=FAC[camp.me],B=FAC[enemy];
-  $('#end').hidden=false;$('#endBtns').innerHTML='';sfx(me||duel?'win':'lose');
+  $('#endBtns').innerHTML='';sfx(me||duel?'win':'lose');
   const tm=`${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`,v=(a,b)=>duel?`${a} : ${b}`:a;
   $('#endStats').innerHTML=[['Czas bitwy',tm],['Wysłane jednostki',v(...st.sent)],['Pokonani wrogowie',v(st.lost[1],st.lost[0])],['Stracone jednostki',v(...st.lost)],['Strzały artylerii',v(...st.arty)],['Punkty na mapie',duel?v(owned(0),owned(1)):`${owned(0)}/${G.pts.length}`]]
     .map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
@@ -489,16 +297,16 @@ function win(s){
   const say=(a,b)=>{$('#endTitle').textContent=a;$('#endText').textContent=b};
   const btn=(t,fn,on)=>{const b=document.createElement('button');b.textContent=t;b.className=on?'btn':'btn ghost';b.onclick=fn;$('#endBtns').append(b)};
   if(duel){const[W,L]=me?[A,B]:[B,A];say(`Gracz ${s+1} wygrywa!`,`${W.name} wchodzą do miasta ${L.city}. ${L.name} żądają ponownego przeliczenia głosów.`);
-    btn('Rewanż',()=>{camp.scene=Math.random()*7|0;showBrief()},true)}
-  else if(me&&!isEndless()&&camp.m==camp.order.length-1){store(saveKey(),'');say('Kampania wygrana!',`${A.name} rządzą wszystkimi stolicami. Pierwsza decyzja: powołać komisję do spraw świętowania. Druga: rozwiązać komisję.`);btn('Nowa kampania',menu,true);return}
+    btn('Rewanż',()=>{camp.scene=Math.random()*7|0;backToBrief()},true)}
+  else if(me&&!isEndless()&&camp.m==camp.order.length-1){store(saveKey(),'');camp.done=true;say('Kampania wygrana!',`${A.name} rządzą wszystkimi stolicami. Pierwsza decyzja: powołać komisję do spraw świętowania. Druga: rozwiązać komisję.`);btn('Nowa kampania',goMenu,true);go('wynik',true);return}
   else if(me){
     say('Miasto zdobyte!',`${B.city} jest wasze. ${B.name} wydają oświadczenie, że i tak go nie chcieli.`);
     camp.m++;if(isEndless()){camp.order.push(pick(FAC.map((_,i)=>i).filter(i=>i&&i!=camp.me&&i!=enemy)));record(camp.m)}
-    store(saveKey(),JSON.stringify(camp));btn('Dalej',showBrief,true)}
-  else if(isEndless()){const best=record(camp.m);store(saveKey(),'');say('Koniec passy',`Zdobyte miasta: ${camp.m}. Rekord: ${best}. ${A.name} przechodzą do opozycji pozaparlamentarnej.`);
-    btn('Od nowa',()=>{newCamp(camp.me);showBrief()},true)}
-  else{say('Klęska',`Wróg wszedł do miasta ${A.city}. ${A.name} przechodzą do opozycji pozaparlamentarnej.`);btn('Spróbuj jeszcze raz',showBrief,true)}
-  btn('Menu',menu);
+    store(saveKey(),JSON.stringify(camp));btn('Dalej',backToBrief,true)}
+  else if(isEndless()){const best=record(camp.m);store(saveKey(),'');camp.done=true;say('Koniec passy',`Zdobyte miasta: ${camp.m}. Rekord: ${best}. ${A.name} przechodzą do opozycji pozaparlamentarnej.`);
+    btn('Od nowa',()=>{newCamp(camp.me);backToBrief()},true)}
+  else{say('Klęska',`Wróg wszedł do miasta ${A.city}. ${A.name} przechodzą do opozycji pozaparlamentarnej.`);btn('Spróbuj jeszcze raz',backToBrief,true)}
+  btn('Menu',goMenu);go('wynik',true);
 }
 function record(n){const best=Math.max(n,+store('cyw-record')||0);store('cyw-record',String(best));return best}
 
@@ -1448,24 +1256,25 @@ const MODES={'':['Kampania','Po jednej misji przeciw każdej frakcji. Po każdej
 let MODE='',P1=null;
 function newCamp(o){camp={me:o,m:0,diff:DSEL,perks:[],order:FAC.map((_,i)=>i).filter(x=>x!=o&&x!=0)};if(MODE=='endless'){camp.mode=MODE;camp.order=[pick(camp.order)]}}
 function pickFac(o){
-  if(MODE!='duel'){newCamp(o);return showBrief()}
+  if(MODE!='duel'){newCamp(o);return go('odprawa')}
   if(P1==null){P1=o;return refreshMenu()}
-  if(o==P1)return;camp={mode:'duel',me:P1,m:0,diff:1,perks:[],order:[o],scene:Math.random()*7|0};P1=null;showBrief();
+  if(o==P1)return;camp={mode:'duel',me:P1,m:0,diff:1,perks:[],order:[o],scene:Math.random()*7|0};P1=null;go('odprawa');
 }
 function refreshMenu(){
   const add=(box,txt,on,fn,cls='btn ghost')=>{const b=document.createElement('button');b.className=cls+(on?' on':'');b.textContent=txt;if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=fn;$(box).append(b)};
   for(const x of['#cont','#diffs','#modes'])$(x).innerHTML='';
   for(const[key,what]of[['cyw-camp','misja'],['cyw-endless','bez końca, miasto']]){const c=loadCamp(key);
-    if(c)add('#cont',`Kontynuuj: ${FAC[c.me].name} · ${what} ${c.m+1}${c.mode?'':'/'+c.order.length} · ${DIFF[c.diff].name}`,null,()=>{camp=c;MODE=c.mode||'';showBrief()},'btn')}
+    if(c)add('#cont',`Kontynuuj: ${FAC[c.me].name} · ${what} ${c.m+1}${c.mode?'':'/'+c.order.length} · ${DIFF[c.diff].name}`,null,()=>{camp=c;MODE=c.mode||'';go('odprawa')},'btn')}
   for(const k in MODES)add('#modes',MODES[k][0],k==MODE,()=>{MODE=k;P1=null;refreshMenu()});
   $('#modeTxt').textContent=MODES[MODE][1]+(MODE=='endless'?` Rekord: ${+store('cyw-record')||0}.`:'');
   DIFF.forEach((d,i)=>add('#diffs',d.name,i==DSEL,()=>{DSEL=i;store('cyw-diff',i);refreshMenu()}));$('#diffBox').hidden=MODE=='duel';
   $('#facLbl').textContent=MODE!='duel'?'Wybierz frakcję':P1==null?'Gracz 1 (lewa strona): wybierz frakcję':`Gracz 1: ${FAC[P1].name}. Teraz gracz 2 (prawa strona)`;
   $('#facs').querySelectorAll('button').forEach(b=>b.style.opacity=P1==+b.dataset.o?.35:1);
 }
-function menu(){G=null;P1=null;$('#end').hidden=true;$('#game').hidden=true;$('#brief').hidden=true;$('#start').hidden=false;refreshMenu()}
+function show(...ids){for(const id of['start','brief','game','end'])$('#'+id).hidden=!ids.includes(id)}
+function menu(){G=null;P1=null;show('start');refreshMenu()}
 function showBrief(){
-  $('#end').hidden=true;$('#start').hidden=true;$('#game').hidden=true;$('#brief').hidden=false;
+  G=null;show('brief');
   const e=camp.order[camp.m],sc=sceneOf(),map=mapOf(sc),duel=isDuel(),A=FAC[camp.me],B=FAC[e];
   $('#briefTitle').textContent=duel?'Pojedynek':B.city;
   $('#briefNo').textContent=[duel?`${A.name} kontra ${B.name}`:isEndless()?`Miasto ${camp.m+1}`:`Misja ${camp.m+1} z ${camp.order.length}`,...(duel?[]:[`${A.leader.name} kontra ${B.leader.name}`]),`mapa: ${map.name}`,themeOf(sc).name,...(duel?[]:[dOf().name])].join(' · ');
@@ -1489,7 +1298,7 @@ function duelArt(cnv,me,e,m,won){
     for(const[f,x,d,i]of[[me,150,1,0],[e,270,-1,1]]){c.save();c.translate(x,128);if(won!=null&&won!=i)c.rotate(-d*1.45);drawUnit(c,f,'inf',0,0,d,1+i,won==null,9,1.2);c.restore()}
     c.font='400 48px "Jacquard 12",monospace';c.fillStyle='#fee761';c.textAlign='center';c.fillText(won==null?'vs':'KO',210,84)});
 }
-$('#briefGo').onclick=()=>{$('#brief').hidden=true;$('#game').hidden=false;resize();newMission()};
+$('#briefGo').onclick=()=>{newMission();go('bitwa')};
 let ctl=[];
 function buildControls(s,box){
   const f=G.S[s].f,F=FAC[f],cards=[];box.innerHTML='';$('#side'+s).innerHTML='';
@@ -1523,10 +1332,12 @@ function tutorial(){
   $('#tip').hidden=false;$('#tipTxt').textContent=`${G.tut+1}/${TUT.length} · ${TUT[G.tut][0]}`;
 }
 $('#tipSkip').onclick=endTut;
-function setPause(p){if(!G||G.over)return;G.paused=p;G.aim=false;$('#pause').hidden=!p;$('#pauseBtn').textContent=p?'▶':'⏸'}
+function setPause(p,leaving=false){if(!G||G.over)return;G.paused=p;G.leaving=leaving;G.aim=false;
+  $('#pauseTxt').textContent=(leaving?'Wyjść z bitwy? Cofnij jeszcze raz albo kliknij Menu. ':'')+(G.duel?'Wyjście kończy pojedynek.':'Kampania jest zapisana, ale ta bitwa zacznie się od nowa.');
+  $('#pause').hidden=!p;$('#pauseBtn').textContent=p?'▶':'⏸'}
 function setSpeed(v){if(!G)return;G.speed=v;$('#speedBtn').textContent='×'+v}
 let camHold=0; // pojedynek: po ręcznym przesunięciu kamera chwilę nie goni frontu
-$('#holdBtn').onclick=()=>toggleHold(0);$('#pauseBtn').onclick=()=>setPause(!G.paused);$('#speedBtn').onclick=()=>setSpeed(G.speed==2?1:2);$('#resume').onclick=()=>setPause(false);$('#quit').onclick=()=>{setPause(false);menu()};
+$('#holdBtn').onclick=()=>toggleHold(0);$('#pauseBtn').onclick=()=>setPause(!G.paused);$('#speedBtn').onclick=()=>setSpeed(G.speed==2?1:2);$('#resume').onclick=()=>setPause(false);$('#quit').onclick=()=>{goMenu()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!$('#game').hidden)setPause(true)});
 function hud(){
   tutorial();
@@ -1611,7 +1422,6 @@ $('#facs').querySelectorAll('button').forEach(b=>{const o=+b.dataset.o;
   pxArt(b.querySelector('canvas'),(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#262b44');g.addColorStop(.5,'#68386c');g.addColorStop(.74,'#f6757a');g.addColorStop(.75,'#3e8948');g.addColorStop(1,'#265c42');x.fillStyle=g;x.fillRect(0,0,w,h)},
     c=>{bust(c,o,30,88,.95,0);drawUnit(c,o,'inf',84,80,1,.3,true,9,1.05);drawUnit(c,o,'ranged',118,80,1,2.4,true,9,1.05);drawUnit(c,o,'heavy',165,80,1,1.2,true,9,.85);drawUnit(c,o,'siege',232,80,1,0,true,9,.8)});
   b.onclick=()=>pickFac(o)});
-refreshMenu();
 
 resize();setMute(MUTE);setMusic(MUSIC);$('#mute').onclick=()=>setMute(!MUTE);$('#music').onclick=()=>setMusic(!MUSIC);
 // self-check: samotna piechota bez muru i wrogów musi dojść i zdobyć miasto
@@ -1619,4 +1429,34 @@ resize();setMute(MUTE);setMusic(MUSIC);$('#mute').onclick=()=>setMute(!MUTE);$('
   const end=win;let won=null;win=s=>{won=s;G.over=true};for(let i=0;i<2000&&!G.over;i++)step(.05);win=end;
   console.assert(won===0,'self-check: piechota nie zdobyła miasta');G=null;camp=null;})();
 requestAnimationFrame(frame);
-</script>
+
+// ================= ADRESY =================
+// ekran zmienia tylko router; przejścia: go(), goMenu(), backToBrief()
+const SLUG={'':'kampania',endless:'bez-konca',duel:'pojedynek'};
+const urlOf=screen=>`/${SLUG[camp.mode||'']}/${screen}`;
+// w trakcie bitwy „wstecz” tylko pauzuje i pyta; drugie „wstecz” wychodzi. Musi być podpięte przed routerem, żeby go zatrzymać
+addEventListener('popstate',e=>{
+  if(!G||G.over||G.leaving||$('#game').hidden)return;
+  e.stopImmediatePropagation();history.pushState({},'',urlOf('bitwa'));setPause(true,true);
+});
+const router=new Navigo('/');
+function go(screen,replace){router.navigate(urlOf(screen),replace?{historyAPIMethod:'replaceState'}:{})}
+function goMenu(){router.navigate('/')}
+// wynik zastąpił bitwę, więc tuż przed nim w historii jest odprawa; cofnięcie zamiast nowego wpisu, żeby historia nie rosła z każdą misją
+function backToBrief(){history.back()}
+const goHome=()=>router.navigate('/',{historyAPIMethod:'replaceState'});
+// czy jest rozgrywka dla tego trybu: w pamięci albo zapisana w przeglądarce (pojedynku nie zapisujemy)
+function haveCamp(mode){
+  if(camp&&!camp.done&&(camp.mode||'')==mode)return true;
+  MODE=mode;const c=mode=='duel'?null:loadCamp(mode?'cyw-endless':'cyw-camp');if(c)camp=c;return!!c;
+}
+router.on('/',menu);
+for(const mode in SLUG){
+  const at=screen=>`/${SLUG[mode]}/${screen}`,toBrief=()=>haveCamp(mode)?go('odprawa',true):goHome();
+  router.on(at('odprawa'),()=>haveCamp(mode)?showBrief():goHome());
+  // bitwa i jej wynik żyją tylko w pamięci: po odświeżeniu wracamy do odprawy
+  router.on(at('bitwa'),()=>{if(!G||G.over)return toBrief();show('game');resize()});
+  router.on(at('wynik'),()=>G&&G.over?show('game','end'):toBrief());
+}
+router.notFound(goHome);
+router.resolve();
