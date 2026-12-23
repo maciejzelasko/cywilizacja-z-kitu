@@ -34,7 +34,7 @@ Czysty JavaScript + canvas, budowanie w Vite, adresy w routerze Navigo.
 
 ## Adresy
 
-`/` to menu, a każdy tryb (`kampania`, `bez-konca`, `pojedynek`) ma `/<tryb>/odprawa`, `/<tryb>/bitwa` i `/<tryb>/wynik`. „Wstecz” w trakcie bitwy pauzuje grę, drugie „wstecz” wychodzi. Bitwa zapisuje się co kilka sekund i po odświeżeniu wraca zapauzowana. Pokój gry sieciowej ma adres `/pojedynek/<kod>`; po zerwaniu połączenia albo odświeżeniu strony bitwa trwa dalej, o ile druga osoba ma ją nadal otwartą.
+`/` to menu, a każdy tryb (`kampania`, `bitwa-dnia`, `bez-konca`, `pojedynek`) ma `/<tryb>/odprawa`, `/<tryb>/bitwa` i `/<tryb>/wynik`. „Wstecz” w trakcie bitwy pauzuje grę, drugie „wstecz” wychodzi. Bitwa zapisuje się co kilka sekund i po odświeżeniu wraca zapauzowana. Pokój gry sieciowej ma adres `/pojedynek/<kod>`; po zerwaniu połączenia albo odświeżeniu strony bitwa trwa dalej, o ile druga osoba ma ją nadal otwartą.
 
 ## Sterowanie
 

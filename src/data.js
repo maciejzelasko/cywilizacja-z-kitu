@@ -67,6 +67,7 @@ export function shade(h,a){const n=parseInt(h.slice(1),16),t=a<0?0:255,p=Math.ab
 // losowanie: w grze przez sieć logika podstawia generator z ziarnem, żeby obie strony liczyły to samo
 export let RNG=Math.random;
 export function useRng(f){RNG=f||Math.random}
+export function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}} // mulberry32
 export const rand=()=>RNG();
 export const rnd=(a,b)=>a+rand()*(b-a);
 export const pick=a=>a[rand()*a.length|0];

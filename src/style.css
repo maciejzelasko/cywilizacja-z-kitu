@@ -124,6 +124,8 @@ button{touch-action:manipulation}
 .stats small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 .stats b{font-family:var(--display);font-weight:400;font-size:1.8rem;color:var(--sun);font-variant-numeric:tabular-nums}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* szeroki ekran: pasek zawsze w jednym rzędzie, długie nazwy się skracają */
+@media (min-width:901px){.hud{flex-wrap:nowrap}.hud #hudMission{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
 /* wydarzenia, osiągnięcia, gra przez sieć */
 .perks.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}#eventTxt{color:var(--ink)}#endAch{color:var(--sun)}#endAch:empty{display:none}
 summary{cursor:pointer}.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}.ach div{background:var(--glass);box-shadow:inset 0 0 0 2px var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:2px;opacity:.6}.ach .got{opacity:1}.ach .got b{color:var(--sun)}.ach b{font-weight:500;font-size:13.5px}.ach small{color:var(--muted);font-size:12px}

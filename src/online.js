@@ -1,10 +1,9 @@
-import {KEYS, useRng} from './data.js';
+import {KEYS, seeded, useRng} from './data.js';
 import {G, fireArty, newBattle, spawn, step, toggleHold, upgrade, useLeader} from './logic.js';
 
 // Pojedynek przez sieć: obie strony liczą tę samą bitwę (to samo ziarno i te same ruchy w tych samych turach),
 // a serwer tylko przekazuje wiadomości. Ruch działa po DELAY turach, żeby zdążył dolecieć do rywala.
 const DT=1/60,TURN=6,DELAY=2;
-function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}} // mulberry32
 export const CMDS={spawn:(s,k)=>KEYS.includes(k)&&spawn(s,k),upgrade:(s,k)=>KEYS.includes(k)&&upgrade(s,k),arty:(s,x)=>Number.isFinite(x)&&fireArty(s,x),lead:s=>useLeader(s),hold:s=>toggleHold(s)};
 // skrót stanu: gdy strony policzą co innego, bitwa nie ma sensu i trzeba to powiedzieć
 function digest(){let h=G.units.length;const mix=v=>{h=Math.imul(h^Math.round(v*100),16777619)>>>0};for(const S of G.S){mix(S.gold);mix(S.wall.hp)}for(const u of G.units){mix(u.x);mix(u.hp)}return h}

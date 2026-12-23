@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {G, setG, setCamp, newBattle, step, spawn, on, packBattle, unpackBattle, ai} from '../src/logic.js';
-import {CART_GOAL, HOLD_TIME, KEYS, rand} from '../src/data.js';
+import {G, setG, setCamp, newBattle, step, spawn, on, packBattle, unpackBattle, ai, dailyCamp} from '../src/logic.js';
+import {CART_GOAL, FAC, HOLD_TIME, PERKS, KEYS, rand} from '../src/data.js';
 import {Lockstep} from '../src/online.js';
 
 const camp = o => ({me: 1, m: 0, diff: 1, perks: [], order: [2, 3, 4, 5, 6, 7, 8], ...o});
@@ -59,4 +59,11 @@ test('gra sieciowa: zerwanie dosyła brakujące tury, a odświeżona strona odtw
   hello(); run(1500); await 0; assert.deepEqual(fails, []); assert.ok(peers[0].l.tick > at + 1200);
   // teraz odświeża druga strona, z historii już raz odtworzonej
   const h2 = peers[1].l.history(); peers[0] = make(0); as(peers[0], l => { l.start(); l.replay({...h2, log: h2.parts.flat()}); }); hello(); run(1000); await 0; assert.deepEqual(fails, []); assert.ok(peers[1].l.tick > at + 2000);
+});
+test('bitwa dnia: ta sama dla wszystkich w danym dniu, zawsze poprawna i różna między dniami', () => {
+  const seen = new Set();
+  for (let i = 0; i < 366; i++) { const day = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), c = dailyCamp(day);
+    assert.deepEqual(c, dailyCamp(day)); assert.ok(c.me > 0 && FAC[c.me] && c.order[0] > 0 && FAC[c.order[0]] && c.me != c.order[0]); assert.ok(c.perks.every(p => PERKS[p]) && c.perks[0] != c.perks[1]);
+    seen.add([c.me, c.order[0], c.scene].join()); }
+  assert.ok(seen.size > 150);
 });

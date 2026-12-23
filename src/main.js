@@ -3,7 +3,7 @@ import {BG, DPR, QUAL, VW, buildBG, cv, draw, dropQuality, pxArt, resetBG, resiz
 import {bust, circ, drawUnit, line, poly} from './figures.js';
 import {$, store} from './dom.js';
 import {ACH, CART_GOAL, DIFF, EVENTS, FAC, FLOOR, GOALS, GROUND, HOLD_TIME, KEYS, KIND, MODES, PERKS, VH, WORLD, dirOf, mapOf, pick, rnd, themeOf} from './data.js';
-import {G, US, bossMission, camp, cost, dOf, goalOf, income, isDuel, isEndless, leadCd, newBattle, on, owned, packBattle, reload, sceneOf, setCamp, setG, step, unitHp, unpackBattle, upCost} from './logic.js';
+import {G, US, bossMission, camp, cost, dOf, dailyCamp, goalOf, income, isDaily, isDuel, isEndless, leadCd, newBattle, on, owned, packBattle, reload, sceneOf, setCamp, setG, step, unitHp, unpackBattle, upCost} from './logic.js';
 import {CMDS, Lockstep, ROOM_RE, newRoomCode, openRoom} from './online.js';
 import {MUSIC, MUTE, music, setMusic, setMute, sfx} from './audio.js';
 
@@ -14,7 +14,11 @@ let DSEL=+(store('cyw-diff')??1);if(!DIFF[DSEL])DSEL=1;
 function loadCamp(key='cyw-camp'){try{const c=JSON.parse(store(key)||'null');if(c&&c.ev&&!(c.ev.id===null||EVENTS[c.ev.id]))delete c.ev;if(c)c.perks=(Array.isArray(c.perks)?c.perks:[]).filter(p=>Object.hasOwn(PERKS,p));
   if(c&&FAC[c.me]&&Array.isArray(c.order)&&c.order.every(i=>FAC[i]&&i!=c.me)&&Number.isInteger(c.m)&&c.m>=0&&c.m<c.order.length&&DIFF[c.diff])return c}catch{}return null}
 let MODE='',P1=null,net=null; // net: pojedynek przez sieć (patrz ADRESY I SIEĆ)
-const saveKey=()=>isEndless()?'cyw-endless':'cyw-camp',saveCamp=()=>store(saveKey(),JSON.stringify(camp));
+const saveKey=()=>isEndless()?'cyw-endless':'cyw-camp',saveCamp=()=>{if(!isDaily())store(saveKey(),JSON.stringify(camp))};
+const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+// bitwa dnia: dzisiejsza data u gracza i najlepszy czas z danego dnia
+const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')},plDay=d=>d.split('-').reverse().join('.');
+function dayBest(day){try{const b=JSON.parse(store('cyw-dzien'));return b.day==day&&b.t>0?b.t:null}catch{return null}}
 // trwająca bitwa: jeden zapis, nadpisywany co kilka sekund i przy wychodzeniu
 const BATTLE='cyw-bitwa';
 function saveBattle(){if(G&&!G.over&&!net&&camp)store(BATTLE,packBattle())}
@@ -32,6 +36,7 @@ function refreshMenu(){
   const sb=savedBattle();if(sb)add('#cont',`Wróć do bitwy: ${FAC[sb.camp.me].name} kontra ${FAC[sb.camp.order[sb.camp.m]].name}`,null,()=>{resumeBattle(sb);history.pushState({},'',urlOf('odprawa'));go('bitwa')},'btn'); // odprawa musi być w historii tuż pod bitwą (backToBrief)
   for(const[key,what]of[['cyw-camp','misja'],['cyw-endless','bez końca, miasto']]){const c=loadCamp(key);
     if(c)add('#cont',`Kontynuuj: ${FAC[c.me].name} · ${what} ${c.m+1}${c.mode?'':'/'+c.order.length} · ${DIFF[c.diff].name}`,null,()=>{setCamp(c);MODE=c.mode||'';go('odprawa')},'btn')}
+  const dc=dailyCamp(today()),db=dayBest(dc.day);add('#cont',`Bitwa dnia: ${FAC[dc.me].name} kontra ${FAC[dc.order[0]].name}${db?` · twój czas ${mmss(db)}`:''}`,null,()=>{setCamp(dc);go('odprawa')});
   for(const k in MODES)add('#modes',MODES[k][0],k==MODE,()=>{MODE=k;P1=null;refreshMenu()});
   $('#modeTxt').textContent=MODES[MODE][1]+(MODE=='endless'?` Rekord: ${+store('cyw-record')||0}.`:'');
   DIFF.forEach((d,i)=>add('#diffs',d.name,i==DSEL,()=>{DSEL=i;store('cyw-diff',i);refreshMenu()}));$('#diffBox').hidden=MODE=='duel';
@@ -42,15 +47,15 @@ function refreshMenu(){
   $('#facs').querySelectorAll('button').forEach(b=>b.style.opacity=P1==+b.dataset.o?.35:1);
 }
 function show(...ids){for(const id of['start','brief','game','end','lobby'])$('#'+id).hidden=!ids.includes(id)}
-function menu(){leaveBattle();P1=null;show('start');refreshMenu()}
+function menu(){leaveBattle();P1=null;if(!Object.hasOwn(MODES,MODE))MODE='';show('start');refreshMenu()}
 // zapisuje i zwalnia trwającą bitwę; z gry sieciowej po prostu wychodzi
 function leaveBattle(){if(net)closeNet();else saveBattle();setG(null)}
 function showBrief(){
   leaveBattle();show('brief');
   const e=camp.order[camp.m],sc=sceneOf(),map=mapOf(sc),duel=isDuel(),A=FAC[camp.me],B=FAC[e];
   $('#briefTitle').textContent=duel?'Pojedynek':B.city;
-  $('#briefNo').textContent=[duel?`${A.name} kontra ${B.name}`:isEndless()?`Miasto ${camp.m+1}`:`Misja ${camp.m+1} z ${camp.order.length}`,...(duel?[]:[`${A.leader.name} kontra ${B.leader.name}`]),`mapa: ${map.name}`,themeOf(sc).name,...(duel?[]:[dOf().name])].join(' · ');
-  $('#briefText').textContent=(duel?'Gracz 1: klawisze 1–4, Q artyleria, E umiejętność, R zbiórka. Gracz 2: klawisze 7–0, U artyleria, I umiejętność, O zbiórka. Shift z cyfrą ulepsza. Artyleria: pierwsze naciśnięcie puszcza celownik w ruch, drugie strzela.':B.brief)+' '+map.txt+(goalOf()?` ${GOALS[goalOf()].join(': ')}`:'')+(bossMission()?` Uwaga: ${B.leader.name} wyjdzie na pole osobiście.`:'');
+  $('#briefNo').textContent=[duel?`${A.name} kontra ${B.name}`:isDaily()?`Bitwa dnia ${plDay(camp.day)}`:isEndless()?`Miasto ${camp.m+1}`:`Misja ${camp.m+1} z ${camp.order.length}`,...(duel?[]:[`${A.leader.name} kontra ${B.leader.name}`]),`mapa: ${map.name}`,themeOf(sc).name,...(duel?[]:[dOf().name])].join(' · ');
+  $('#briefText').textContent=(duel?'Gracz 1: klawisze 1–4, Q artyleria, E umiejętność, R zbiórka. Gracz 2: klawisze 7–0, U artyleria, I umiejętność, O zbiórka. Shift z cyfrą ulepsza. Artyleria: pierwsze naciśnięcie puszcza celownik w ruch, drugie strzela.':B.brief)+' '+map.txt+(goalOf()?` ${GOALS[goalOf()].join(': ')}`:'')+(isDaily()?` Dziś każdy gra tę samą bitwę. Wygraj jak najszybciej${dayBest(camp.day)?`, do pobicia: ${mmss(dayBest(camp.day))}`:''}.`:'')+(bossMission()?` Uwaga: ${B.leader.name} wyjdzie na pole osobiście.`:'');
   // wydarzenie losuje się raz na misję i siedzi w zapisie
   if(!duel&&camp.m>0&&camp.ev?.m!=camp.m)camp.ev={m:camp.m,id:Math.random()<.65?Math.random()*EVENTS.length|0:null,pick:null};
   if(!duel)saveCamp();
@@ -85,7 +90,7 @@ function showEnd(s){
   $('#netWait').hidden=true;if(!net)dropBattle();$('#endAch').textContent='';if(net)return netEnd(s);
   const me=s==0,enemy=camp.order[camp.m],duel=isDuel(),st=G.st,sc=sceneOf(),A=FAC[camp.me],B=FAC[enemy];
   $('#endBtns').innerHTML='';sfx(me||duel?'win':'lose');
-  const tm=`${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`,v=(a,b)=>duel?`${a} : ${b}`:a;
+  const tm=mmss(G.t),v=(a,b)=>duel?`${a} : ${b}`:a;
   $('#endStats').innerHTML=[['Czas bitwy',tm],['Wysłane jednostki',v(...st.sent)],['Pokonani wrogowie',v(st.lost[1],st.lost[0])],['Stracone jednostki',v(...st.lost)],['Strzały artylerii',v(...st.arty)],['Punkty na mapie',duel?v(owned(0),owned(1)):`${owned(0)}/${G.pts.length}`]]
     .map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
   duelArt($('#endArt'),camp.me,enemy,sc,me?0:1);
@@ -96,6 +101,9 @@ function showEnd(s){
   const btn=(t,fn,on)=>{const b=document.createElement('button');b.textContent=t;b.className=on?'btn':'btn ghost';b.onclick=fn;$('#endBtns').append(b)};
   if(duel){const[W,L]=me?[A,B]:[B,A];say(`Gracz ${s+1} wygrywa!`,`${W.name} wchodzą do miasta ${L.city}. ${L.name} żądają ponownego przeliczenia głosów.`);
     btn('Rewanż',()=>{camp.scene=Math.random()*7|0;backToBrief()},true)}
+  else if(isDaily()&&me){const old=dayBest(camp.day),rec=!old||G.t<old,d=plDay(camp.day);if(rec)store('cyw-dzien',JSON.stringify({day:camp.day,t:G.t}));
+    say(rec&&old?'Nowy rekord dnia!':'Bitwa dnia wygrana!',`${B.city}: zdobyte w ${tm}.${rec?'':` Twój najlepszy czas dzisiaj: ${mmss(old)}.`} Jutro nowa bitwa.`);
+    btn('Skopiuj wynik',e=>{e.target.textContent=copy(`Cywilizacja z Dykty, bitwa dnia ${d}: ${A.name} kontra ${B.name}, wygrana w ${mmss(rec?G.t:old)}. Pobijesz? ${location.origin}/bitwa-dnia/odprawa`)?'Skopiowane':'Nie udało się skopiować'},true);btn('Popraw czas',backToBrief)}
   else if(me&&!isEndless()&&camp.m==camp.order.length-1){store(saveKey(),'');camp.done=true;say('Kampania wygrana!',`${A.name} rządzą wszystkimi stolicami. Pierwsza decyzja: powołać komisję do spraw świętowania. Druga: rozwiązać komisję.`);btn('Nowa kampania',goMenu,true);go('wynik',true);return}
   else if(me){
     const held=G.goal=='hold'&&G.t>=HOLD_TIME,cart=G.units.some(u=>u.k=='cart'&&u.x>=CART_GOAL);
@@ -107,6 +115,8 @@ function showEnd(s){
   else{say('Klęska',G.goal=='escort'&&!G.units.some(u=>u.k=='cart')?'Wóz z dyktą poszedł w drzazgi. Ubezpieczyciel twierdzi, że to był karton.':`Wróg wszedł do miasta ${A.city}. ${A.name} przechodzą do opozycji pozaparlamentarnej.`);btn('Spróbuj jeszcze raz',backToBrief,true)}
   btn('Menu',goMenu);go('wynik',true);
 }
+// navigator.clipboard wymaga HTTPS, a gra bywa otwierana po zwykłym adresie w domowej sieci
+function copy(text){const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;top:0;opacity:0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();return ok}
 function record(n){const best=Math.max(n,+store('cyw-record')||0);store('cyw-record',String(best));return best}
 
 let ctl=[];
@@ -117,7 +127,7 @@ function act(name,s,...a){if(!net)return CMDS[name](s,...a);if(s==net.side&&net.
 function openBattle(){ // ekran bitwy dla istniejącego G (nowego albo wczytanego)
   const me=mySide(),A=FAC[G.S[me].f],B=FAC[G.S[1-me].f],two=twoUp();
   $('#hudFac').textContent=two?'Pojedynek':A.name;$('#hudFac').style.color=two?'':A.col;$('#game').classList.toggle('duel',two);
-  resetBG();$('#hudMission').textContent=G.duel?`${A.name} kontra ${B.name}`:`${isEndless()?`Miasto ${G.m+1}`:`Misja ${G.m+1}/${camp.order.length}`} · ${B.name}${G.goal?' · '+GOALS[G.goal][0]:''}`;
+  resetBG();$('#hudMission').textContent=G.duel?(two?A.name+' ':'')+`kontra ${B.name}`:isDaily()?`Bitwa dnia · ${B.name}`:`${isEndless()?`Miasto ${G.m+1}`:`Misja ${G.m+1}/${camp.order.length}`} · ${B.name}${G.goal?' · '+GOALS[G.goal][0]:''}`;
   $('#pause').hidden=true;$('#pauseBtn').textContent='⏸';$('#speedBtn').textContent='×'+G.speed;$('#speedBtn').hidden=!!net;$('#sayBtn').hidden=!net;$('#sayList').hidden=$('#said').hidden=true;$('#tip').hidden=true;$('#ticker').textContent=G.ticker;
   for(const x of['#controls','#controls2','#side0','#side1'])$(x).innerHTML='';
   ctl=two?[buildControls(0,$('#controls')),buildControls(1,$('#controls2'))]:[buildControls(me,$('#controls'))];
@@ -257,7 +267,7 @@ requestAnimationFrame(frame);
 
 // ================= ADRESY I SIEĆ =================
 // ekran zmienia tylko router; przejścia: go(), goMenu(), backToBrief()
-const SLUG={'':'kampania',endless:'bez-konca',duel:'pojedynek'};
+const SLUG={'':'kampania',daily:'bitwa-dnia',endless:'bez-konca',duel:'pojedynek'};
 const urlOf=screen=>`/${SLUG[camp.mode||'']}/${screen}`;
 // w trakcie bitwy „wstecz” tylko pauzuje i pyta; drugie „wstecz” wychodzi. Musi być podpięte przed routerem, żeby go zatrzymać
 addEventListener('popstate',e=>{
@@ -273,7 +283,7 @@ const goHome=()=>router.navigate('/',{historyAPIMethod:'replaceState'});
 // czy jest rozgrywka dla tego trybu: w pamięci albo zapisana w przeglądarce (pojedynku nie zapisujemy)
 function haveCamp(mode){
   if(camp&&!camp.done&&!camp.net&&(camp.mode||'')==mode)return true;
-  MODE=mode;const c=mode=='duel'?null:loadCamp(mode?'cyw-endless':'cyw-camp');if(c)setCamp(c);return!!c;
+  MODE=mode;const c=mode=='duel'?null:mode=='daily'?dailyCamp(today()):loadCamp(mode?'cyw-endless':'cyw-camp');if(c)setCamp(c);return!!c;
 }
 router.on('/',menu);
 for(const mode in SLUG){
@@ -337,7 +347,7 @@ function netBattle(seed,scene,back){
 function netEnd(s){
   const won=s==net.side,A=FAC[G.S[s].f],B=FAC[G.S[1-s].f],st=G.st,me=net.side;sfx(won?'win':'lose');net.game.done=true;
   $('#endTitle').textContent=won?'Wygrana!':'Przegrana';$('#endText').textContent=`${A.name} wchodzą do miasta ${B.city}. ${B.name} żądają ponownego przeliczenia głosów.`;
-  $('#endStats').innerHTML=[['Czas bitwy',`${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`],['Wysłane jednostki',`${st.sent[me]} : ${st.sent[1-me]}`],['Pokonani wrogowie',`${st.lost[1-me]} : ${st.lost[me]}`]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+  $('#endStats').innerHTML=[['Czas bitwy',mmss(G.t)],['Wysłane jednostki',`${st.sent[me]} : ${st.sent[1-me]}`],['Pokonani wrogowie',`${st.lost[1-me]} : ${st.lost[me]}`]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
   duelArt($('#endArt'),G.S[0].f,G.S[1].f,G.sc,s);$('#endBtns').innerHTML='';
   for(const[t,fn,c]of[['Rewanż',()=>netStop(''),'btn'],['Menu',goMenu,'btn ghost']]){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=fn;$('#endBtns').append(b)}
   show('game','end');
@@ -358,7 +368,7 @@ function hostStart(){
 $('#lobbyGo').onclick=()=>{const n=net;n.ready=true;n.err='';netTell();
   if(!hostStart())drawLobby()};
 $('#lobbyMenu').onclick=()=>goMenu();
-$('#roomCopy').onclick=()=>{const i=$('#roomUrl');i.select();let ok=false;try{ok=document.execCommand('copy')}catch{}$('#roomCopy').textContent=ok?'Skopiowane':'Zaznaczone'}; // navigator.clipboard wymaga HTTPS
+$('#roomCopy').onclick=()=>{const i=$('#roomUrl'),ok=copy(i.value);if(!ok)i.select();$('#roomCopy').textContent=ok?'Skopiowane':'Zaznaczone'};
 
 router.notFound(goHome);
 router.resolve();

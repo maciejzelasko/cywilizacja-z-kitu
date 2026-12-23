@@ -1,4 +1,4 @@
-import {CART_GOAL, DIFF, DIFF0, DIFFM, EVENTS, FAC, FLOOR, GROUND, HOLD_TIME, KEYS, KIND, MID, WORLD, dirOf, mapOf, pick, rand, rnd, shade} from './data.js';
+import {CART_GOAL, DIFF, DIFF0, DIFFM, EVENTS, FAC, FLOOR, GROUND, HOLD_TIME, KEYS, KIND, MID, PERKS, WORLD, dirOf, mapOf, pick, rand, rnd, seeded, shade} from './data.js';
 
 // Logika bitwy: bez DOM i bez rysowania, żeby dało się ją uruchomić w testach i liczyć tak samo po obu stronach sieci.
 export let G=null,camp=null;
@@ -12,7 +12,12 @@ export const dOf=()=>DIFF[camp&&camp.diff!=null?camp.diff:1];
 export const hillAt=x=>G&&G.map.hill&&Math.abs(x-MID)<170?18*(1+Math.cos((x-MID)/170*Math.PI)):0,floorAt=x=>FLOOR-hillAt(x);
 export const HOLD_INC=1.8; // o tyle większy dochód wroga w misji obronnej
 export const has=(s,p)=>G.S[s].pk.includes(p);
-export const isDuel=()=>camp.mode=='duel',isEndless=()=>camp.mode=='endless';
+export const isDuel=()=>camp.mode=='duel',isEndless=()=>camp.mode=='endless',isDaily=()=>camp.mode=='daily';
+// bitwa dnia: z daty (RRRR-MM-DD) wychodzą te same frakcje, mapa i premie dla wszystkich; przebieg walki nadal jest losowy
+export function dailyCamp(day){
+  const r=seeded(+day.replaceAll('-','')),take=l=>l.splice(r()*l.length|0,1)[0],f=FAC.map((_,i)=>i).slice(1),p=Object.keys(PERKS);
+  return{mode:'daily',day,me:take(f),m:0,diff:1,order:[take(f)],scene:r()*7|0,perks:[take(p),take(p)]};
+}
 export const sceneOf=()=>camp.scene??camp.m; // pojedynek losuje scenerię, kampania bierze ją z numeru misji
 export const bossMission=()=>!isDuel()&&(isEndless()?camp.m%5==4:camp.m==camp.order.length-1);
 // cel misji: w kampanii 3. misja to obrona, 5. eskorta; bez końca wracają co pięć miast
