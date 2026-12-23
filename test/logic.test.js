@@ -43,3 +43,20 @@ test('gra sieciowa: obie strony liczą to samo mimo opóźnień, a rozjazd jest 
   peers[0].G.S[0].gold += 50; tickAll(200); await 0; assert.ok(fails.length > 0);
   assert.notEqual(rand(), rand());
 });
+test('gra sieciowa: zerwanie dosyła brakujące tury, a odświeżona strona odtwarza całą bitwę', async () => {
+  setCamp(camp({mode: 'duel', me: 3, order: [5], scene: 1})); on.win = () => {};
+  const fails = [], peers = []; let up = true;
+  const as = (p, f) => { setG(p.G); f(p.l); p.G = G; }, make = i => ({G: null, l: new Lockstep(i, 77, {send: m => up && peers[1 - i].in.push(JSON.stringify(m)), pause: p => G.paused = p, fail: e => fails.push(e)}), in: []});
+  peers.push(make(0), make(1)); peers.forEach(p => as(p, l => l.start()));
+  const run = frames => { while (frames--) for (const p of peers) as(p, l => { for (const m of p.in.splice(0)) l.receive(JSON.parse(m)); if (Math.random() < .05) l.cmd('spawn', KEYS[Math.random() * 4 | 0]); if (Math.random() < .01) l.cmd('hold'); l.advance(1 / 60); }); };
+  const hello = () => peers.forEach((p, i) => assert.ok(p.l.resend(peers[1 - i].l.got + 1)));
+  run(2000); up = false; run(200); const stuck = peers[0].l.tick; run(100); assert.equal(peers[0].l.tick, stuck); assert.ok(peers[0].l.wait > 1);
+  up = true; hello(); run(1000); assert.ok(peers[0].l.tick > stuck + 800);
+  // odświeżenie strony 1 w chwili, gdy ostatnie wiadomości przepadły
+  up = false; run(50); peers.forEach(p => p.in = []); const {parts, ...h} = JSON.parse(JSON.stringify(peers[0].l.history()));
+  assert.ok(parts.every(p => JSON.stringify(p).length < 4000)); const at = peers[0].l.tick; peers[1] = make(1);
+  up = true; as(peers[1], l => { l.start(); l.replay({...h, log: parts.flat()}); }); assert.ok(peers[1].l.tick >= at); assert.equal(peers[1].l.wait, 0);
+  hello(); run(1500); await 0; assert.deepEqual(fails, []); assert.ok(peers[0].l.tick > at + 1200);
+  // teraz odświeża druga strona, z historii już raz odtworzonej
+  const h2 = peers[1].l.history(); peers[0] = make(0); as(peers[0], l => { l.start(); l.replay({...h2, log: h2.parts.flat()}); }); hello(); run(1000); await 0; assert.deepEqual(fails, []); assert.ok(peers[1].l.tick > at + 2000);
+});

@@ -24,6 +24,7 @@
     <span class="chip">⛏️ <span id="hudMine"></span> <em>kopalnie</em></span>
     <button class="chip" id="pauseBtn" title="Pauza (P / spacja)" aria-label="Pauza">⏸</button>
     <button class="chip" id="speedBtn" title="Prędkość (F)" aria-label="Prędkość gry">×1</button>
+    <button class="chip" id="sayBtn" title="Zaczep rywala" aria-label="Zaczep rywala" hidden>💬</button>
     <button class="chip" id="music" title="Muzyka (N)" aria-label="Wyłącz muzykę">🎵</button>
     <button class="chip" id="mute" title="Dźwięk (M)" aria-label="Wycisz dźwięk">🔊</button>
   </div>
@@ -32,7 +33,9 @@
     <canvas id="ov"></canvas>
     <div id="ticker"></div>
     <div id="pause" hidden><h2>Pauza</h2><div class="row"><button class="btn" id="resume">Wznów</button><button class="btn ghost" id="quit">Menu</button></div><small id="pauseTxt"></small></div>
-    <div id="netWait" hidden>Czekam na rywala…</div>
+    <div id="netWait" hidden><span id="netWaitTxt" role="status"></span><button class="btn ghost" id="netQuit">Wyjdź</button></div>
+    <div id="sayList" hidden></div>
+    <div id="said" role="status" hidden></div>
     <div id="tip" hidden><span id="tipTxt"></span><button class="btn ghost" id="tipSkip">Pomiń</button></div>
   </div>
   <div class="side" id="side0"></div>

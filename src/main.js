@@ -118,7 +118,7 @@ function openBattle(){ // ekran bitwy dla istniejącego G (nowego albo wczytaneg
   const me=mySide(),A=FAC[G.S[me].f],B=FAC[G.S[1-me].f],two=twoUp();
   $('#hudFac').textContent=two?'Pojedynek':A.name;$('#hudFac').style.color=two?'':A.col;$('#game').classList.toggle('duel',two);
   resetBG();$('#hudMission').textContent=G.duel?`${A.name} kontra ${B.name}`:`${isEndless()?`Miasto ${G.m+1}`:`Misja ${G.m+1}/${camp.order.length}`} · ${B.name}${G.goal?' · '+GOALS[G.goal][0]:''}`;
-  $('#pause').hidden=true;$('#pauseBtn').textContent='⏸';$('#speedBtn').textContent='×'+G.speed;$('#speedBtn').hidden=!!net;$('#tip').hidden=true;$('#ticker').textContent=G.ticker;
+  $('#pause').hidden=true;$('#pauseBtn').textContent='⏸';$('#speedBtn').textContent='×'+G.speed;$('#speedBtn').hidden=!!net;$('#sayBtn').hidden=!net;$('#sayList').hidden=$('#said').hidden=true;$('#tip').hidden=true;$('#ticker').textContent=G.ticker;
   for(const x of['#controls','#controls2','#side0','#side1'])$(x).innerHTML='';
   ctl=two?[buildControls(0,$('#controls')),buildControls(1,$('#controls2'))]:[buildControls(me,$('#controls'))];
 }
@@ -235,10 +235,10 @@ function frame(now){
     if(held.ArrowLeft)G.cam-=700*dt;if(held.ArrowRight)G.cam+=700*dt;if(held.ArrowLeft||held.ArrowRight)camHold=now+3000;
     if(twoUp()&&!G.paused&&now>camHold&&!drag){const xs=s=>G.units.filter(u=>u.s==s).map(u=>u.x),a=Math.max(G.S[0].wall.x,...xs(0)),b=Math.min(G.S[1].wall.x,...xs(1));G.cam+=((a+b)/2-VW/2-G.cam)*Math.min(1,dt*2)}
     G.cam=Math.max(0,Math.min(WORLD-VW,G.cam));
-    if(net)net.game.advance(raw/1000);
+    if(net)netStep(raw/1000);
     else if(!G.paused){for(let i=0;i<G.speed;i++)step(dt);if((saveT+=dt)>3){saveT=0;saveBattle()}
       for(const S of G.S)if(S.ret!=null){S.ret+=S.rd*420*dt*G.speed;if(S.ret<40||S.ret>VW-40){S.ret=Math.max(40,Math.min(VW-40,S.ret));S.rd*=-1}}} // celownik pojedynku
-    if(G){draw();hud();$('#netWait').hidden=!(net&&net.game.wait>.6)}
+    if(G){draw();hud();netWait()}
   }
   if(!$('#start').hidden)menuFrame(now,dt);mb.hidden=$('#start').hidden;music();
   requestAnimationFrame(frame);
@@ -285,15 +285,26 @@ for(const mode in SLUG){
 }
 // --- pokój gry sieciowej: jeden adres na poczekalnię, bitwę i wynik ---
 router.on('/pojedynek/:kod',({data})=>{if(!ROOM_RE.test(data.kod))return goHome();leaveBattle();joinRoom(data.kod)});
-function closeNet(){const n=net;net=null;n.room.close();$('#netWait').hidden=true}
+function closeNet(){const n=net;net=null;n.room.send({t:'bye'});n.room.close();$('#netWait').hidden=true}
 function joinRoom(code){
-  const n=net={side:0,url:'/pojedynek/'+code,peer:false,mine:null,theirs:null,ready:false,peerReady:false,game:null,err:'',on:false};MODE='duel';
-  n.room=openRoom(code,{closed(){n.on=false;n.peer=false;netStop('Brak połączenia z serwerem pokoi. Odśwież stronę, żeby spróbować ponownie.')},message(m){
-    if(m.t=='full')return netStop('W tym pokoju grają już dwie osoby.');
-    if(m.t=='join'){n.on=true;n.side=m.side?1:0;n.peer=!!m.peer}
-    else if(m.t=='peer'){n.peer=!!m.on;n.theirs=null;n.peerReady=false;if(n.peer)netTell();else if(n.game)return netStop('Rywal wyszedł z gry.')}
-    else if(m.t=='pick'){n.theirs=FAC[m.f]&&m.f>0?m.f:null;n.peerReady=!!m.ready;if(n.game&&!n.game.done)return netStop('Rywal przerwał bitwę.')}
-    else if(m.t=='start'&&n.side==1&&!n.game&&Number.isInteger(m.seed)&&m.scene>=0&&m.scene<7&&Number.isInteger(m.scene)&&m.f?.length==2&&m.f.every(f=>f>0&&FAC[f])){[n.theirs,n.mine]=m.f;return netBattle(m.seed,m.scene)}
+  const n=net={side:0,url:'/pojedynek/'+code,peer:false,mine:null,theirs:null,ready:false,peerReady:false,game:null,err:'',on:false,lost:false,quit:null,back:null};MODE='duel';
+  n.room=openRoom(code,{seat:()=>n.game?n.side:null,closed(taken){n.on=n.peer=n.peerReady=false;n.lost=true;if(taken)return netStop('Ten pokój jest otwarty w innej karcie.');if(!n.game)drawLobby()},message(m){
+    const live=n.game&&!n.game.done;
+    if(m.t=='full'){n.room.close();return netStop('W tym pokoju grają już dwie osoby.')}
+    if(m.t=='join'){const s=m.side?1:0;n.on=true;n.peer=!!m.peer;if(n.game&&s!=n.side){n.side=s;return netStop('Nie udało się wrócić do bitwy, twoje miejsce jest zajęte.')}n.side=s;if(n.peer)netHello()}
+    else if(m.t=='peer'){n.peer=!!m.on;n.theirs=null;n.peerReady=false;n.back=null;if(n.peer)netHello()}
+    // obie strony witają się po każdym połączeniu: albo dosyłają brakujące tury, albo całą bitwę, albo wybór z poczekalni
+    else if(m.t=='hello'){
+      if(n.game&&m.id===n.game.seed){if(!n.game.resend(m.next))return netStop('Nie udało się wrócić do bitwy.')}
+      else if(live&&m.id==null)netHistory();
+      else if(m.id==null||m.id===n.quit)netTell()}
+    else if(m.t=='back'&&!n.game&&m.seed!==n.quit&&okStart(m)&&[m.got,m.sent].every(v=>Number.isInteger(v)&&v>0&&v<1e5))n.back={...m,log:[]};
+    else if(m.t=='log'&&n.back&&Array.isArray(m.l)){const b=n.back;b.log.push(...m.l.filter(e=>Array.isArray(e)&&Array.isArray(e[2])));
+      if(m.end){n.back=null;[n.mine,n.theirs]=n.side?[b.f[1],b.f[0]]:b.f;netBattle(b.seed,b.scene,b);return netHello()}}
+    else if(m.t=='bye'){if(live)return netStop('Rywal wyszedł z gry.')}
+    else if(m.t=='say'){if(n.game&&Object.hasOwn(SAY,m.i))said(m.i,1-n.side)}
+    else if(m.t=='pick'){n.theirs=FAC[m.f]&&m.f>0?m.f:null;n.peerReady=!!m.ready;if(live)return netStop('Rywal przerwał bitwę.')}
+    else if(m.t=='start'&&n.side==1&&!n.game&&okStart(m)){[n.theirs,n.mine]=m.f;return netBattle(m.seed,m.scene)}
     else if(m.t=='turn')return n.game?.receive(m);
     if(!n.game){
       if(hostStart())return;
@@ -301,14 +312,27 @@ function joinRoom(code){
   }});
   setG(null);show('lobby');drawLobby();
 }
+const okStart=m=>Number.isInteger(m.seed)&&m.scene>=0&&m.scene<7&&Number.isInteger(m.scene)&&m.f?.length==2&&m.f.every(f=>f>0&&FAC[f]);
+const netHello=()=>{const g=net.game;net.room.send({t:'hello',id:g&&!g.done?g.seed:null,next:g?g.got+1:0})};
+function netHistory(){const{parts,...h}=net.game.history();net.room.send({t:'back',seed:net.game.seed,scene:camp.scene,f:[camp.me,camp.order[0]],...h});parts.forEach((l,i)=>net.room.send({t:'log',l,end:i==parts.length-1}))}
+// martwe połączenie (np. po zmianie Wi-Fi) potrafi długo udawać żywe, więc po kilku sekundach ciszy łączy się od nowa
+let clock=null,redialAt=0;
+function netStep(dt){const n=net,g=n.game;g.advance(dt);if(net!=n||n.game!=g)return;if(g.wait<8)redialAt=8;else if(g.wait>redialAt){redialAt=g.wait+8;if(n.peer)n.room.redial()}}
+function netWait(){const w=net?.game?net.game.wait:0;$('#netWait').hidden=!(w>.6);if(w>.6)$('#netWaitTxt').textContent=!net.on?'Brak połączenia. Łączę ponownie…':net.peer?'Czekam na rywala…':'Rywal stracił połączenie. Bitwa czeka, aż wróci.'}
+const SAY=['Dykta trzyma!','Proszę o ponowne przeliczenie.','To był falstart.','Szacunek.'];let saidT=0;
+function said(i,s){const b=$('#said');b.textContent=(s==net.side?'Ty: ':'Rywal: ')+SAY[i];b.className=s?'right':'';b.hidden=false;clearTimeout(saidT);saidT=setTimeout(()=>b.hidden=true,3500)}
+$('#sayList').append(...SAY.map((t,i)=>{const b=document.createElement('button');b.className='btn ghost';b.textContent=t;b.onclick=()=>{$('#sayList').hidden=true;if(net?.game){net.room.send({t:'say',i});said(i,net.side)}};return b}));
+$('#sayBtn').onclick=()=>{$('#sayList').hidden=!$('#sayList').hidden};$('#netQuit').onclick=()=>goMenu();
 const netTell=()=>net.room.send({t:'pick',f:net.mine,ready:net.ready});
 // powrót do poczekalni z powodem; wybór frakcji zostaje
-function netStop(why){net.err=why;net.game=null;net.ready=false;setG(null);show('lobby');if(net.on)netTell();drawLobby()}
-function netBattle(seed,scene){
+function netStop(why){if(net.game)net.quit=net.game.seed;net.err=why;net.game=null;net.ready=false;setG(null);show('lobby');if(net.on)netTell();drawLobby()}
+function netBattle(seed,scene,back){
   const n=net,f=n.side?[n.theirs,n.mine]:[n.mine,n.theirs];n.err='';n.ready=n.peerReady=false;
   setCamp({mode:'duel',net:true,me:f[0],m:0,diff:1,perks:[],order:[f[1]],scene});
   n.game=new Lockstep(n.side,seed,{send:m=>n.room.send(m),pause:applyPause,fail:netStop});n.game.start();if(n.side)G.cam=WORLD-VW;
   openBattle();show('game');resize();
+  if(!clock){clock=new Worker(new URL('./tick.js',import.meta.url),{type:'module'});clock.onmessage=()=>{if(!document.hidden||!net?.game||!G||G.over)return;const now=performance.now(),d=now-last;last=now;netStep(d/1000)}}
+  if(back){on.sfx=()=>{};try{n.game.replay(back)}finally{on.sfx=sfx}} // odtwarzanie całej bitwy bez dźwięków
 }
 function netEnd(s){
   const won=s==net.side,A=FAC[G.S[s].f],B=FAC[G.S[1-s].f],st=G.st,me=net.side;sfx(won?'win':'lose');net.game.done=true;
@@ -320,7 +344,7 @@ function netEnd(s){
 }
 function drawLobby(){
   const n=net;$('#roomUrl').value=location.origin+n.url;
-  $('#lobbyTxt').textContent=n.err||(!n.on?'Łączę z serwerem pokoi…':!n.peer?'Wyślij ten adres drugiej osobie i poczekaj, aż dołączy.':n.mine==null?'Rywal jest w pokoju. Wybierz frakcję.':n.mine==n.theirs?'Rywal wybrał tę samą frakcję. Jedna z osób musi zmienić.':n.ready?'Czekam, aż rywal będzie gotowy…':n.peerReady?'Rywal jest gotowy i czeka na ciebie.':'Kliknij „Gotowe”, gdy chcesz zacząć.');
+  $('#lobbyTxt').textContent=n.err||(!n.on?n.lost?'Brak połączenia z serwerem pokoi. Próbuję ponownie…':'Łączę z serwerem pokoi…':!n.peer?'Wyślij ten adres drugiej osobie i poczekaj, aż dołączy.':n.mine==null?'Rywal jest w pokoju. Wybierz frakcję.':n.mine==n.theirs?'Rywal wybrał tę samą frakcję. Jedna z osób musi zmienić.':n.ready?'Czekam, aż rywal będzie gotowy…':n.peerReady?'Rywal jest gotowy i czeka na ciebie.':'Kliknij „Gotowe”, gdy chcesz zacząć.');
   $('#lobbySide').textContent=n.on?`Grasz po ${n.side?'prawej':'lewej'} stronie mapy${n.theirs?` · rywal: ${FAC[n.theirs].name}`:''}`:'';
   $('#lobbyFacs').innerHTML='';FAC.forEach((f,i)=>{if(!i)return;const b=document.createElement('button');b.className='btn ghost'+(n.mine==i?' on':'');b.setAttribute('aria-pressed',n.mine==i);b.textContent=f.name;b.title=f.perk;b.onclick=()=>{n.mine=i;n.ready=false;n.err='';netTell();drawLobby()};$('#lobbyFacs').append(b)});
   $('#lobbyPerk').textContent=n.mine?FAC[n.mine].perk:'';

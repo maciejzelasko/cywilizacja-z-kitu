@@ -82,7 +82,7 @@ h1{font-weight:400;letter-spacing:.01em;background:none;color:var(--sun);text-sh
 kbd{border:0;box-shadow:inset 0 0 0 2px var(--line);padding:1px 6px}
 .brief canvas{border-radius:0;box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--line)}
 #ticker{font-size:14px;text-shadow:2px 2px 0 var(--deep)}
-#mute,#music,#pauseBtn,#speedBtn,.hold{border:0}.hold{color:var(--sun)}.hold.on{background:var(--sun);color:var(--deep)}#pauseBtn{margin-left:auto}
+#mute,#music,#sayBtn,#pauseBtn,#speedBtn,.hold{border:0}.hold{color:var(--sun)}.hold.on{background:var(--sun);color:var(--deep)}#pauseBtn{margin-left:auto}
 #pause{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(24,20,37,.65);text-align:center}
 #pause h2{font-size:3rem;font-weight:400;color:var(--sun);text-shadow:3px 3px 0 var(--deep)}#pause small{color:var(--muted)}
 .row .btn.on{background:var(--sun);color:var(--deep);box-shadow:inset -3px -3px 0 #d77643,inset 3px 3px 0 #fee761,3px 3px 0 var(--deep)}
@@ -128,4 +128,6 @@ button{touch-action:manipulation}
 .perks.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}#eventTxt{color:var(--ink)}#endAch{color:var(--sun)}#endAch:empty{display:none}
 summary{cursor:pointer}.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}.ach div{background:var(--glass);box-shadow:inset 0 0 0 2px var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:2px;opacity:.6}.ach .got{opacity:1}.ach .got b{color:var(--sun)}.ach b{font-weight:500;font-size:13.5px}.ach small{color:var(--muted);font-size:12px}
 #roomUrl{flex:1 1 240px;min-width:0;font:inherit;color:var(--ink);background:var(--glass);border:0;box-shadow:inset 0 0 0 2px var(--line);padding:10px 12px}
-#netWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:var(--glass);box-shadow:inset 0 0 0 2px var(--sun);padding:10px 16px;font-size:14px}
+#netWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:var(--glass);box-shadow:inset 0 0 0 2px var(--sun);padding:10px 16px;font-size:14px;display:flex;gap:12px;align-items:center}#netWait .btn{padding:4px 10px;font-size:12px}
+#sayList{position:absolute;right:8px;top:36px;z-index:2;display:flex;flex-direction:column;gap:6px}#sayList .btn{padding:6px 10px;font-size:13px;background:var(--glass)}
+#said{position:absolute;left:12px;top:40px;z-index:2;background:var(--ink);color:var(--deep);padding:6px 12px;font-size:14px}#said.right{left:auto;right:12px}
