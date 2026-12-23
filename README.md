@@ -6,7 +6,9 @@ Tryby:
 
 - **Kampania**: po jednej misji przeciw każdej z pozostałych frakcji. Po każdej wygranej wybierasz jedną z trzech premii (np. tańsza piechota, grubszy mur), a w ostatniej misji na pole wychodzi przywódca wroga i trzeba go pokonać przed zdobyciem miasta.
 - **Bez końca**: kolejne miasta, coraz bogatszy wróg, co piąte miasto przywódca na polu. Jedna porażka kończy passę, rekord zostaje w przeglądarce.
-- **Dwóch graczy**: pojedynek na jednej klawiaturze.
+- **Dwóch graczy**: pojedynek na jednej klawiaturze albo przez sieć, każdy na swoim urządzeniu („Utwórz pokój” i wysłanie adresu).
+
+Trzecia misja kampanii to obrona (wytrzymaj 3 minuty), a piąta eskorta wozu; bez końca wracają co pięć miast. Między bitwami trafiają się wydarzenia z wyborem, którego skutek działa w najbliższej misji. Osiągnięcia widać na dole menu.
 
 Frakcje: Kitowcy, Komitet Obrony Demokracji, Eurokołhoźnicy, Front Gaśnicowy, Pisiory, Feminazistki, Foliarze, Januszex — każda z własnymi jednostkami, miastem, murem i przywódcą z umiejętnością specjalną.
 
@@ -16,11 +18,23 @@ Na starcie wybierasz poziom trudności (łatwy, normalny, trudny); na wyższych 
 
 Mapy: równina, most (wojsko idzie po nim wolniej), zagłębie (trzy kopalnie), wzgórze (większy zasięg strzelców i machin) i żniwa (cztery farmy). Misje toczą się o różnej porze i w innej pogodzie (zachód słońca, południe, deszcz, noc, śnieżyca). Dźwięki są generowane w przeglądarce, bez plików audio.
 
-Kod: czysty JavaScript + canvas w `src/main.js`, style w `src/style.css`, budowanie w Vite, adresy ekranów w routerze Navigo.
+## Kod
+
+Czysty JavaScript + canvas, budowanie w Vite, adresy w routerze Navigo.
+
+| Plik | Co robi |
+|---|---|
+| `src/data.js` | frakcje, mapy, premie, wydarzenia, osiągnięcia |
+| `src/logic.js` | bitwa i AI, bez DOM |
+| `src/online.js` | synchronizacja pojedynku przez sieć |
+| `src/figures.js`, `src/scene.js` | rysowanie |
+| `src/main.js` | menu, sterowanie, pętla gry, adresy, poczekalnia |
+| `server/` | serwer pokoi (WebSocket), tylko przekazuje wiadomości |
+| `public/` | ikony, manifest i `sw.js` (gra bez internetu) |
 
 ## Adresy
 
-`/` to menu, a każdy tryb (`kampania`, `bez-konca`, `pojedynek`) ma `/<tryb>/odprawa`, `/<tryb>/bitwa` i `/<tryb>/wynik`. „Wstecz” w trakcie bitwy pauzuje grę, drugie „wstecz” wychodzi. Sama bitwa nie jest zapisywana, więc po odświeżeniu wracasz do odprawy.
+`/` to menu, a każdy tryb (`kampania`, `bez-konca`, `pojedynek`) ma `/<tryb>/odprawa`, `/<tryb>/bitwa` i `/<tryb>/wynik`. „Wstecz” w trakcie bitwy pauzuje grę, drugie „wstecz” wychodzi. Bitwa zapisuje się co kilka sekund i po odświeżeniu wraca zapauzowana. Pokój gry sieciowej ma adres `/pojedynek/<kod>`; tej bitwy nie da się wznowić.
 
 ## Sterowanie
 
@@ -50,8 +64,10 @@ Artyleria: pierwsze naciśnięcie puszcza celownik w ruch, drugie strzela. Kamer
 ## Uruchomienie lokalnie
 
 ```bash
-npm install
-npm run dev
+npm install && npm --prefix server install
+npm run dev      # gra
+npm run rooms    # serwer pokoi, potrzebny tylko do gry przez sieć
+npm test
 ```
 
 ## Uruchomienie w Dockerze
@@ -63,3 +79,9 @@ docker compose up -d --build
 Gra będzie pod `http://localhost:8080`.
 
 W Portainerze: **Stacks → Add stack → Repository**, adres tego repo i plik `docker-compose.yml`.
+
+Automatyczne wdrażanie: w ustawieniach stacka włącz **GitOps updates** (Polling, np. co 5 minut).
+
+### Aplikacja na telefonie
+
+Grę można dodać do ekranu głównego. Działanie bez internetu wymaga HTTPS, czyli reverse proxy z certyfikatem przed portem 8080. Proxy musi przepuszczać WebSockety (w Nginx Proxy Manager: „Websockets Support”), bo używa ich gra przez sieć.

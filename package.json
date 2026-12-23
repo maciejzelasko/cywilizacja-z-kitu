@@ -5,9 +5,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "rooms": "npm --prefix server start",
+    "test": "node --test"
   },
   "dependencies": {
+    "@fontsource/jacquard-12": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
     "navigo": "^8.11.1"
   },
   "devDependencies": {

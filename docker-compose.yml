@@ -6,3 +6,10 @@ services:
     ports:
       - "8080:80"
     restart: unless-stopped
+
+  # łączy graczy w pojedynku przez sieć; dostępny tylko przez nginx (/ws)
+  pokoje:
+    build: ./server
+    image: cywilizacja-z-kitu-pokoje:latest
+    pull_policy: build
+    restart: unless-stopped

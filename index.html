@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cywilizacja z Dykty</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Pixelify+Sans:wght@400;500;700&display=swap">
+<meta name="theme-color" content="#181425">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Z Dykty">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -26,6 +32,7 @@
     <canvas id="ov"></canvas>
     <div id="ticker"></div>
     <div id="pause" hidden><h2>Pauza</h2><div class="row"><button class="btn" id="resume">Wznów</button><button class="btn ghost" id="quit">Menu</button></div><small id="pauseTxt"></small></div>
+    <div id="netWait" hidden>Czekam na rywala…</div>
     <div id="tip" hidden><span id="tipTxt"></span><button class="btn ghost" id="tipSkip">Pomiń</button></div>
   </div>
   <div class="side" id="side0"></div>
@@ -46,8 +53,10 @@
     <div class="row" id="modes"></div>
     <p id="modeTxt"></p>
     <div id="diffBox"><div class="lbl" style="margin-bottom:8px">Poziom trudności</div><div class="row" id="diffs"></div></div>
+    <div id="netBox" hidden><div class="lbl" style="margin-bottom:8px">Przez sieć, każdy na swoim urządzeniu</div><div class="row" id="netRow"></div></div>
     <div class="lbl" id="facLbl">Wybierz frakcję</div>
     <div class="facs" id="facs"></div>
+    <details><summary class="lbl" id="achLbl"></summary><div class="ach" id="ach"></div></details>
   </div>
 </div>
 
@@ -57,8 +66,9 @@
     <h1 id="briefTitle"></h1>
     <canvas id="briefArt" width="210" height="75"></canvas>
     <p id="briefText"></p>
+    <div id="eventBox"><p id="eventTxt"></p><div class="perks two" id="events"></div></div>
     <div id="perkBox"><div class="lbl" id="perkLbl" style="margin-bottom:8px"></div><div class="perks" id="perks"></div></div>
-    <div class="row"><button class="btn" id="briefGo">Do boju</button></div>
+    <div class="row"><button class="btn" id="briefBack" hidden>Wróć do bitwy</button><button class="btn" id="briefGo">Do boju</button></div>
   </div>
 </div>
 
@@ -67,8 +77,21 @@
     <h1 id="endTitle"></h1>
     <canvas id="endArt" width="210" height="75"></canvas>
     <p id="endText"></p>
+    <p id="endAch"></p>
     <div class="stats" id="endStats"></div>
     <div class="row" id="endBtns"></div>
+  </div>
+</div>
+
+<div class="overlay" id="lobby" hidden>
+  <div class="card brief" style="max-width:640px">
+    <h1>Pojedynek przez sieć</h1>
+    <p id="lobbyTxt" role="status"></p>
+    <div class="row"><input id="roomUrl" readonly aria-label="Adres pokoju"><button class="btn ghost" id="roomCopy">Kopiuj</button></div>
+    <div class="lbl" id="lobbySide"></div>
+    <div class="row" id="lobbyFacs"></div>
+    <p id="lobbyPerk"></p>
+    <div class="row"><button class="btn" id="lobbyGo">Gotowe</button><button class="btn ghost" id="lobbyMenu">Menu</button></div>
   </div>
 </div>
 
